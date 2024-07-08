@@ -9,7 +9,7 @@ const Header = () => {
   };
 
   return (
-    <div className="flex justify-between items-center w-full p-4 bg-white shadow-md">
+    <div className="flex justify-between items-center w-full p-4 shadow-md">
       <Link to="/">ABC</Link>
 
       <nav>
@@ -18,7 +18,7 @@ const Header = () => {
             <Link to="/">Home</Link>
           </li>
           <li>
-            <Link to="/">About</Link>
+            <Link to="/">Menu</Link>
           </li>
           <li>
             <Link to="/">Contact</Link>
