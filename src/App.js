@@ -15,6 +15,7 @@ import { currUser, login } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
+import Cart from "./pages/Cart/Cart";
 
 axios.defaults.baseURL = "http://localhost:8000";
 axios.defaults.withCredentials = true;
@@ -33,6 +34,7 @@ function App() {
             <Route path="" element={<Home />} />
             <Route path="/menu" element={<Menu />} />
             <Route path="/menu/:id" element={<Item />} />
+            <Route path="/cart" element={<Cart />} />
 
             {!auth.isLoggedIn && (
               <>

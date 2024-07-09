@@ -1,20 +1,27 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { add, remove } from "../../redux/slices/CartSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
 import { getTopItems } from "../../redux/slices/MenuSlice";
-import { Link } from "react-router-dom";
+
 const Home = () => {
   const cart = useSelector((state) => state.cart);
   const menu = useSelector((state) => state.menu);
-
+  const cartItem = useMemo(() => cart,[cart]);
   const dispatch = useDispatch();
-  const addToCart = (item) => {
-    dispatch(add(item));
-  };
-  const removeFromCart = (id) => {
-    dispatch(remove(id));
-  };
+  const addToCart = useCallback(
+    (item) => {
+      dispatch(add(item));
+    },
+    [cartItem]
+  );
+
+  const removeFromCart = useCallback(
+    (id) => {
+      dispatch(remove(id));
+    },
+    [cartItem]
+  );
 
   useEffect(() => {
     dispatch(getTopItems());
@@ -93,20 +100,21 @@ const Home = () => {
         </h1>
         <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-3">
           {menu.menuItems.length > 0 ? (
-            menu.menuItems.slice(0, 4).map((item) => (
-              <Link to={`/menu/${item?.id}`}>
+            menu.menuItems
+              .slice(0, 4)
+              .map((item) => (
                 <MenuItem
                   key={item?.id}
                   img={item?.url}
                   name={item?.name}
                   likeCount={item?.likeCount}
+                  price={item?.price}
                   id={item?.id}
                   addToCart={() => addToCart(item)}
                   removeFromCart={() => removeFromCart(item.id)}
-                  cart={cart}
+                  cart={cartItem}
                 />
-              </Link>
-            ))
+              ))
           ) : (
             <p>NO Item Found</p>
           )}
