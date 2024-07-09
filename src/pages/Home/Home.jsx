@@ -1,8 +1,7 @@
 import React from "react";
-import { FcLike, FcLikePlaceholder } from "react-icons/fc";
-import { BsFillCartPlusFill, BsFillCartXFill } from "react-icons/bs";
 import { useDispatch, useSelector } from "react-redux";
 import { add, remove } from "../../redux/slices/CartSlice";
+import MenuItem from "../../components/MenuItem/MenuItem";
 const Home = () => {
   const cart = useSelector((state) => state.cart);
   console.log(cart);
@@ -85,100 +84,15 @@ const Home = () => {
           Top 4 Popular Dishes
         </h1>
         <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-2">
-          <div className="popular-dishes-img w-full md:w-[400px] lg:w-[300px] p-4 border rounded-md shadow-[4px_20px_12px_1px_#cbd5e0]">
-            <img
-              src={require("../../assets/hero-bg3.jpg")}
-              alt="popular-dishes-img"
-              className="w-full h-full object-cover"
-            />
-            <div className="details flex justify-between">
-              <h4>Demo Pizza</h4>
-              <div className="flex flex-col items-end">
-                <p className="pr-2">
-                  <FcLike size={20} />
-                </p>
-                <p className="text-center pr-2">100</p>
-              </div>
-            </div>
-            <div className="addtoCart hover:cursor-pointer">
-              {cart.some((item) => item.id === 1) ? (
-                <BsFillCartXFill
-                  size={30}
-                  color="#b5120d"
-                  onClick={removeFromCart}
-                />
-              ) : (
-                <BsFillCartPlusFill
-                  size={30}
-                  color="green"
-                  onClick={addToCart}
-                />
-              )}
-            </div>
-          </div>
-
-          <div className="popular-dishes-img w-full md:w-[400px] lg:w-[300px] p-4 border rounded-md shadow-[4px_20px_12px_1px_#cbd5e0]">
-            <img
-              src={require("../../assets/hero-bg3.jpg")}
-              alt="popular-dishes-img"
-              className="w-full h-full object-cover"
-            />
-            <div className="details flex justify-between">
-              <h4>Demo Pizza</h4>
-              <div className="flex flex-col items-end">
-                <p className="pr-2">
-                  <FcLike size={20} />
-                </p>
-                <p className="text-center pr-2">100</p>
-              </div>
-            </div>
-            <div className="addtoCart hover:cursor-pointer">
-              {/* <BsFillCartXFill size={30} color="#b5120d"/>  */}
-              <BsFillCartPlusFill size={30} color="green" />
-            </div>
-          </div>
-
-          <div className="popular-dishes-img w-full md:w-[400px] lg:w-[300px] p-4 border rounded-md shadow-[4px_20px_12px_1px_#cbd5e0]">
-            <img
-              src={require("../../assets/hero-bg3.jpg")}
-              alt="popular-dishes-img"
-              className="w-full h-full object-cover"
-            />
-            <div className="details flex justify-between">
-              <h4>Demo Pizza</h4>
-              <div className="flex flex-col items-end">
-                <p className="pr-2">
-                  <FcLike size={20} />
-                </p>
-                <p className="text-center pr-2">100</p>
-              </div>
-            </div>
-            <div className="addtoCart hover:cursor-pointer">
-              {/* <BsFillCartXFill size={30} color="#b5120d"/>  */}
-              <BsFillCartPlusFill size={30} color="green" />
-            </div>
-          </div>
-
-          <div className="popular-dishes-img w-full md:w-[400px] lg:w-[300px] p-4 border rounded-md shadow-[4px_20px_12px_1px_#cbd5e0]">
-            <img
-              src={require("../../assets/hero-bg3.jpg")}
-              alt="popular-dishes-img"
-              className="w-full h-full object-cover"
-            />
-            <div className="details flex justify-between">
-              <h4>Demo Pizza</h4>
-              <div className="flex flex-col items-end">
-                <p className="pr-2">
-                  <FcLike size={20} />
-                </p>
-                <p className="text-center pr-2">100</p>
-              </div>
-            </div>
-            <div className="addtoCart hover:cursor-pointer">
-              {/* <BsFillCartXFill size={30} color="#b5120d"/>  */}
-              <BsFillCartPlusFill size={30} color="green" />
-            </div>
-          </div>
+          <MenuItem
+            img={require("../../assets/hero-bg3.jpg")}
+            name="Demo Pizza"
+            likeCount="100"
+            id="1"
+            addToCart={addToCart}
+            removeFromCart={removeFromCart}
+            cart={cart}
+          />
         </div>
       </div>
     </div>

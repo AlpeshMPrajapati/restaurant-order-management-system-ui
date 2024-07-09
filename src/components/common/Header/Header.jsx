@@ -1,12 +1,29 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { useDispatch, useSelector } from "react-redux";
+import { login, logout } from "../../../redux/slices/AuthSlice";
 
 const Header = () => {
-  let isLoggedIn = false;
-  let setIsLoggedIn = () => {
-    isLoggedIn = !isLoggedIn;
+  const auth = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(logout()).then((res) => {
+      console.log(res)
+      if (res.payload) {
+        toast.success("logout successfully");
+        navigate("/login");
+      } else {
+        toast.error("something went wrong");
+      }
+    });
   };
+
+  useEffect(()=>{
+    console.log("header")
+  },[auth.isLoggedIn,logout,login])
 
   return (
     <div className="flex justify-between items-center w-full p-4 shadow-md">
@@ -29,34 +46,28 @@ const Header = () => {
       {/* Login-signup-dashboard-logout */}
 
       <div className="flex items-center gap-x-4 text-gray-600">
-        {!isLoggedIn && (
+        {!auth.isLoggedIn && (
           <Link to="/login">
             <button className="bg-gray-100 py-2 px-4 rounded-lg border border-gray-200 hover:bg-gray-200">
               Login
             </button>
           </Link>
         )}
-        {!isLoggedIn && (
+        {!auth.isLoggedIn && (
           <Link to="/signup">
             <button className="bg-gray-100 py-2 px-4 rounded-lg border border-gray-200 hover:bg-gray-200">
               Sign Up
             </button>
           </Link>
         )}
-        {isLoggedIn && (
-          <Link
-            to="/"
-            onClick={() => {
-              setIsLoggedIn(false);
-              toast.success("Logged Out");
-            }}
-          >
+        {auth.isLoggedIn && (
+          <Link to="/" onClick={handleLogout}>
             <button className="bg-gray-100 py-2 px-4 rounded-lg border border-gray-200 hover:bg-gray-200">
               Log Out
             </button>
           </Link>
         )}
-        {isLoggedIn && (
+        {auth.isLoggedIn && (
           <Link to="/dashboard">
             <button className="bg-gray-100 py-2 px-4 rounded-lg border border-gray-200 hover:bg-gray-200">
               Dashboard
