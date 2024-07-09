@@ -6,10 +6,8 @@ export const signup = createAsyncThunk(
   async (user, { rejectWithValue }) => {
     try {
       const res = await axios.post("/register", user);
-      console.log("res.data : ", res);
       return res.data;
     } catch (error) {
-      console.log(error);
       return rejectWithValue(
         error?.response?.data?.message || error?.response?.data?.messages
       );
@@ -40,7 +38,7 @@ export const login = createAsyncThunk(
   async (data, { rejectWithValue }) => {
     try {
       const res = await axios.post("/login", data);
-      console.log(res.data);
+      console.log(res.data)
       return res.data;
     } catch (error) {
       return rejectWithValue(
@@ -116,7 +114,8 @@ const AuthSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.isLoggedIn = true;
-        state.user = action.payload;
+        console.log(action.payload)
+        state.user = action.payload.data;
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;

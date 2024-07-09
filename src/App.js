@@ -13,6 +13,8 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { currUser, login } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
+import Menu from "./pages/Menu/Menu";
+import Item from "./pages/Item/Item";
 
 axios.defaults.baseURL = "http://localhost:8000";
 axios.defaults.withCredentials = true;
@@ -29,16 +31,19 @@ function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route path="" element={<Home />} />
+            <Route path="/menu" element={<Menu />} />
+            <Route path="/menu/:id" element={<Item />} />
+
             {!auth.isLoggedIn && (
               <>
-                <Route path="login" element={<Login />} />
-                <Route path="signup" element={<Signup />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
               </>
             )}
             <Route element={<PrivateRoute />}>
               <Route path="/home" element={<h1>Profile</h1>} />
-              <Route path="login" element={<Navigate to="/" />} />
-              <Route path="signup" element={<Navigate to="/" />} />
+              <Route path="/login" element={<Navigate to="/" />} />
+              <Route path="/signup" element={<Navigate to="/" />} />
             </Route>
           </Route>
           <Route path="*" element={<p>404 error</p>} />
