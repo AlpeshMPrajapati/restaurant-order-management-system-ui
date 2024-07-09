@@ -40,6 +40,9 @@ const Header = () => {
             <Link to="/menu">Menu</Link>
           </li>
           <li>
+            <Link to="/cart">cart</Link>
+          </li>
+          <li>
             <Link to="/">Contact</Link>
           </li>
         </ul>

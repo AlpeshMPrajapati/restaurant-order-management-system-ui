@@ -14,7 +14,7 @@ const Menu = () => {
 
   const dispatch = useDispatch();
   const addToCart = (item) => {
-    dispatch(add(item));
+    dispatch(add({...item,quantity:1}));
   };
   const removeFromCart = (id) => {
     dispatch(remove(id));
@@ -87,19 +87,17 @@ const Menu = () => {
           <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-3 bg-white">
             {data.length > 0 ? (
               data.map((item) => (
-                <Link to={`/menu/${item?.id}`}>
-                  <MenuItem
-                    key={item?.id}
-                    img={item?.assets[0]?.url}
-                    name={item?.name}
-                    likeCount={item?.likes?.length}
-                    id={item?.id}
-                    addToCart={() => addToCart(item)}
-                    removeFromCart={() => removeFromCart(item.id)}
-                    cart={cart}
-                    className="w-full px-4 py-6 shadow-lg text-lg"
-                  />
-                </Link>
+                <MenuItem
+                  key={item?.id}
+                  img={item?.assets[0]?.url}
+                  name={item?.name}
+                  likeCount={item?.likes?.length}
+                  id={item?.id}
+                  addToCart={() => addToCart(item)}
+                  removeFromCart={() => removeFromCart(item.id)}
+                  cart={cart}
+                  className="w-full px-4 py-6 shadow-lg text-lg"
+                />
               ))
             ) : (
               <p>NO Item Found</p>

@@ -17,8 +17,8 @@ export const getTopItems = createAsyncThunk(
   }
 );
 
-export const getMenuById = createAsyncThunk("menu/getMenuById", async (id) => {
-  const res = await axios.get(`/categories/${id}`);
+export const getMenuItemById = createAsyncThunk("menu/getMenuItemById", async (id) => {
+  const res = await axios.get(`/category-items/${id}`);
   return res.data.data;
 });
 
@@ -101,15 +101,15 @@ const MenuSlice = createSlice({
       });
 
     builder
-      .addCase(getMenuById.pending, (state, action) => {
+      .addCase(getMenuItemById.pending, (state, action) => {
         state.error = false;
         state.loading = true;
       })
-      .addCase(getMenuById.fulfilled, (state, action) => {
+      .addCase(getMenuItemById.fulfilled, (state, action) => {
         state.loading = false;
         state.menuItem = action.payload;
       })
-      .addCase(getMenuById.rejected, (state, action) => {
+      .addCase(getMenuItemById.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
