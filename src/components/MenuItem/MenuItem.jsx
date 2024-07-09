@@ -10,9 +10,9 @@ const MenuItem = (props) => {
         <img
           src={img}
           alt="popular-dishes-img"
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover border"
         />
-        <div className="details flex justify-between">
+        <div className="details pt-1 flex justify-between">
           <h4>{name}</h4>
           <div className="flex flex-col items-end">
             <p className="pr-2">

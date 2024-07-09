@@ -1,9 +1,114 @@
-import React from 'react'
+import React, { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getMenuItems } from "../../redux/slices/MenuSlice";
+import MenuItem from "../../components/MenuItem/MenuItem";
+import { add, remove } from "../../redux/slices/CartSlice";
+import { Link } from "react-router-dom";
 
 const Menu = () => {
-  return (
-    <div>Menu</div>
-  )
-}
+  const [category, setCategory] = useState([]);
+  const cart = useSelector((state) => state.cart);
+  const menu = useSelector((state) => state.menu);
+  const [data, setData] = useState([]);
+  const [filterCategory, setFilterCategory] = useState("All");
 
-export default Menu
+  const dispatch = useDispatch();
+  const addToCart = (item) => {
+    dispatch(add(item));
+  };
+  const removeFromCart = (id) => {
+    dispatch(remove(id));
+  };
+
+  const categories = useMemo(() => {
+    return menu.menuItems.map((item) => item.name);
+  }, [menu.menuItems]);
+
+  useEffect(() => {
+    dispatch(getMenuItems());
+  }, []);
+
+  function filterCategoryItems(categoryName) {
+    if (categoryName === "All") {
+      const newArr = menu.menuItems?.flatMap(
+        (category) => category.category_items
+      );
+
+      setData(newArr);
+    } else {
+      const newArr = menu.menuItems?.find(
+        (category) => category.name === categoryName
+      )?.category_items;
+
+      setData(newArr);
+    }
+  }
+
+  useEffect(() => {
+    setCategory(categories);
+  }, [menu.menuItems]);
+
+  useEffect(() => {
+    filterCategoryItems(filterCategory);
+    console.log("first");
+  }, [menu.menuItems, filterCategory]);
+
+  return (
+    <div>
+      {/* show all filter button by category default show all items */}
+      <div className="flex flex-col mt-4 flex-wrap justify-center">
+        <div className="flex items-center justify-center">
+          <button
+            className={`${
+              filterCategory == "All"
+                ? "bg-orange-500 hover:bg-orange-700 text-white"
+                : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+            } font-bold py-2 px-6 rounded inline-flex items-center shadow-md`}
+            onClick={() => setFilterCategory("All")}
+          >
+            All
+          </button>
+          {categories.length > 0 &&
+            category?.map((item, index) => (
+              <button
+                key={index}
+                className={`${
+                  filterCategory == item
+                    ? "bg-orange-500 hover:bg-orange-700 text-white"
+                    : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+                } font-bold py-2 px-6 rounded inline-flex items-center shadow-md`}
+                onClick={() => setFilterCategory(item)}
+              >
+                {item}
+              </button>
+            ))}
+        </div>
+        <div className="py-20" id="popular-dishes">
+          <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-3 bg-white">
+            {data.length > 0 ? (
+              data.map((item) => (
+                <Link to={`/menu/${item?.id}`}>
+                  <MenuItem
+                    key={item?.id}
+                    img={item?.assets[0]?.url}
+                    name={item?.name}
+                    likeCount={item?.likes?.length}
+                    id={item?.id}
+                    addToCart={() => addToCart(item)}
+                    removeFromCart={() => removeFromCart(item.id)}
+                    cart={cart}
+                    className="w-full px-4 py-6 shadow-lg text-lg"
+                  />
+                </Link>
+              ))
+            ) : (
+              <p>NO Item Found</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Menu;

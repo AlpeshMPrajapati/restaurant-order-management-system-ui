@@ -1,10 +1,26 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import CartSlice from "./slices/CartSlice";
 import AuthSlice from "./slices/AuthSlice";
+import MenuSlice from "./slices/MenuSlice";
+import storage from "redux-persist/lib/storage";
+import { persistStore, persistReducer } from "redux-persist";
+const persistConfig = {
+  key: "root",
+  storage,
+  whitelist: ["cart","auth"],
+};
+
+
+const rootReducer = combineSlices({
+  cart: CartSlice,
+  auth: AuthSlice,
+  menu: MenuSlice,
+});
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 export const store = configureStore({
-  reducer: {
-    cart: CartSlice,
-    auth: AuthSlice,
-  },
+  reducer: persistedReducer,
 });
+
+export const persistor = persistStore(store);

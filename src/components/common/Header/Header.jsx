@@ -11,7 +11,7 @@ const Header = () => {
 
   const handleLogout = () => {
     dispatch(logout()).then((res) => {
-      console.log(res)
+      console.log(res);
       if (res.payload) {
         toast.success("logout successfully");
         navigate("/login");
@@ -21,9 +21,11 @@ const Header = () => {
     });
   };
 
-  useEffect(()=>{
-    console.log("header")
-  },[auth.isLoggedIn,logout,login])
+  useEffect(() => {
+    console.log("header");
+  }, [auth.isLoggedIn, logout, login]);
+
+  const isAdmin = auth.isLoggedIn && auth.user.userDetail.role_id === 2;
 
   return (
     <div className="flex justify-between items-center w-full p-4 shadow-md">
@@ -35,7 +37,7 @@ const Header = () => {
             <Link to="/">Home</Link>
           </li>
           <li>
-            <Link to="/">Menu</Link>
+            <Link to="/menu">Menu</Link>
           </li>
           <li>
             <Link to="/">Contact</Link>
@@ -67,7 +69,7 @@ const Header = () => {
             </button>
           </Link>
         )}
-        {auth.isLoggedIn && (
+        {isAdmin && (
           <Link to="/dashboard">
             <button className="bg-gray-100 py-2 px-4 rounded-lg border border-gray-200 hover:bg-gray-200">
               Dashboard

@@ -1,17 +1,25 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { add, remove } from "../../redux/slices/CartSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
+import { getTopItems } from "../../redux/slices/MenuSlice";
+import { Link } from "react-router-dom";
 const Home = () => {
   const cart = useSelector((state) => state.cart);
-  console.log(cart);
+  const menu = useSelector((state) => state.menu);
+
   const dispatch = useDispatch();
   const addToCart = (item) => {
-    dispatch(add({ id: 1, item: "dkjdslkf" }));
+    dispatch(add(item));
   };
-  const removeFromCart = (item) => {
-    dispatch(remove(1));
+  const removeFromCart = (id) => {
+    dispatch(remove(id));
   };
+
+  useEffect(() => {
+    dispatch(getTopItems());
+  }, []);
+
   return (
     <div className="">
       {/* hero section */}
@@ -83,16 +91,25 @@ const Home = () => {
         <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-4 text-center">
           Top 4 Popular Dishes
         </h1>
-        <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-2">
-          <MenuItem
-            img={require("../../assets/hero-bg3.jpg")}
-            name="Demo Pizza"
-            likeCount="100"
-            id="1"
-            addToCart={addToCart}
-            removeFromCart={removeFromCart}
-            cart={cart}
-          />
+        <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-3">
+          {menu.menuItems.length > 0 ? (
+            menu.menuItems.slice(0, 4).map((item) => (
+              <Link to={`/menu/${item?.id}`}>
+                <MenuItem
+                  key={item?.id}
+                  img={item?.url}
+                  name={item?.name}
+                  likeCount={item?.likeCount}
+                  id={item?.id}
+                  addToCart={() => addToCart(item)}
+                  removeFromCart={() => removeFromCart(item.id)}
+                  cart={cart}
+                />
+              </Link>
+            ))
+          ) : (
+            <p>NO Item Found</p>
+          )}
         </div>
       </div>
     </div>
