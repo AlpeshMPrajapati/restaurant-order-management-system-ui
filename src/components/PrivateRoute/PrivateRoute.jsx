@@ -1,14 +1,13 @@
-import React from 'react'
-import { Navigate } from 'react-router-dom';
-const PrivateRoute = ({children}) => {
-   const isLoggedIn = true;
-   
-    if(isLoggedIn){
-        return children;
-    }
-    else{
-        return <Navigate to='/login'/>
-    }
-}
+import React from "react";
+import { Navigate, Outlet } from "react-router-dom";
+const PrivateRoute = ({ children }) => {
+  const isLoggedIn = true;
 
-export default PrivateRoute
+  if (isLoggedIn) {
+    return <Outlet />;
+  } else {
+    return <Navigate to="/login" />;
+  }
+};
+
+export default PrivateRoute;

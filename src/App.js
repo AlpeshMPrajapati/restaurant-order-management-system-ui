@@ -1,24 +1,50 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import React, { useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import Layout from "./Layout";
 import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
+import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { currUser, login } from "./redux/slices/AuthSlice";
+import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
+
+axios.defaults.baseURL = "http://localhost:8000";
+axios.defaults.withCredentials = true;
 
 function App() {
+  const dispatch = useDispatch();
+  const auth = useSelector((state) => state.auth);
+  useEffect(() => {
+    dispatch(currUser());
+  }, []);
   return (
-    <React.Fragment>
+    <div className="">
       <Router>
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route path="" element={<Home />} />
-            <Route path="login" element={<Login />} />
-            <Route path="signup" element={<Signup />} />
+            {!auth.isLoggedIn && (
+              <>
+                <Route path="login" element={<Login />} />
+                <Route path="signup" element={<Signup />} />
+              </>
+            )}
+            <Route element={<PrivateRoute />}>
+              <Route path="/home" element={<h1>Profile</h1>} />
+              <Route path="login" element={<Navigate to="/" />} />
+              <Route path="signup" element={<Navigate to="/" />} />
+            </Route>
           </Route>
-          <Route path="*" element={<p>404 error</p>}/>
+          <Route path="*" element={<p>404 error</p>} />
         </Routes>
       </Router>
-    </React.Fragment>
+    </div>
   );
 }
 
