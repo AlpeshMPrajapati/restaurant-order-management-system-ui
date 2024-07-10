@@ -16,6 +16,11 @@ import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
 import Cart from "./pages/Cart/Cart";
+import AddProduct from "./pages/Admin/AddProduct/AddProduct";
+import ProductItems from "./pages/Admin/ProductItems/ProductItems";
+import AdminLayout from "./pages/Admin/Layout";
+import Dashboard from "./pages/Admin/Dashboard/Dashboard";
+import Orders from "./pages/Admin/Orders/Orders";
 
 axios.defaults.baseURL = "http://localhost:8000";
 axios.defaults.withCredentials = true;
@@ -26,10 +31,22 @@ function App() {
   useEffect(() => {
     dispatch(currUser());
   }, [dispatch]);
+
+  const isAdmin = auth.isLoggedIn && auth.user.userDetail.role_id === 2;
+
   return (
     <div className="">
       <Router>
         <Routes>
+          {isAdmin && (
+            <Route element={<AdminLayout />}>
+              <Route path="/admin/dashboard" element={<Dashboard />} />
+              <Route path="/products" element={<ProductItems />} />
+              <Route path="/orders" element={<Orders />} />
+              <Route path="/product/add" element={<AddProduct />} />
+              <Route path="/product/edit/:id" element={<AddProduct />} />
+            </Route>
+          )}
           <Route path="/" element={<Layout />}>
             <Route path="" element={<Home />} />
             <Route path="/menu" element={<Menu />} />
