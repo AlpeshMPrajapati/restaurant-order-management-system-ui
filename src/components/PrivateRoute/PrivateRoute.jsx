@@ -1,9 +1,10 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router-dom";
-const PrivateRoute = ({ children }) => {
-  const isLoggedIn = true;
+const PrivateRoute = () => {
+  const auth = useSelector((state) => state.auth);
 
-  if (isLoggedIn) {
+  if (auth.isLoggedIn) {
     return <Outlet />;
   } else {
     return <Navigate to="/login" />;

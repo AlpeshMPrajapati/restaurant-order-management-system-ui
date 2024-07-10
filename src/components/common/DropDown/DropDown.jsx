@@ -1,9 +1,17 @@
 import React, { memo } from "react";
 
 const DropDown = (props) => {
-  const { label, value, name, id, onChange, error, options, ...other } = props;
+  const {
+    label,
+    name,
+    id,
+    error,
+    options,
+    register,
+    ...other
+  } = props;
   return (
-    <div className="mb-4">
+    <>
       <label
         htmlFor={name}
         className="block text-gray-700 text-sm font-bold mb-2"
@@ -13,8 +21,7 @@ const DropDown = (props) => {
       <select
         id={id}
         name={name}
-        value={value}
-        onChange={onChange}
+        {...register}
         {...other}
         className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
       >
@@ -22,8 +29,8 @@ const DropDown = (props) => {
         {options.map(
           (option, index) =>
             index > 0 && (
-              <option key={index} value={option}>
-                {option}
+              <option key={index} value={option.id}>
+                {option.name}
               </option>
             )
         )}
@@ -31,7 +38,7 @@ const DropDown = (props) => {
       <p className="flex mt-1 h-[5px] text-[#f51f07] text-sm">
         {error && "*" + error}
       </p>
-    </div>
+    </>
   );
 };
 

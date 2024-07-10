@@ -1,9 +1,9 @@
 import React from "react";
 
 const RadioButtons = (props) => {
-  const { label, value, name, id, type, onChange,selectedValue,radios, error, ...other } = props;
+  const { label, value, name, id, type, onChange,selectedValue,register,radios, error, ...other } = props;
   return (
-    <div className="mb-4">
+    <>
       <label className="block text-gray-700 text-sm font-bold mb-2">
         {label}
       </label>
@@ -14,10 +14,7 @@ const RadioButtons = (props) => {
               type="radio"
               name={name}
               value={radio.value}
-              onChange={onChange}
-              checked={
-                selectedValue === radio.value
-              }
+              {...register}
               className="form-radio text-blue-500"
             />
             <span className="ml-2">{radio.label}</span>
@@ -27,7 +24,7 @@ const RadioButtons = (props) => {
       <p className="flex mt-1 h-[5px] text-[#f51f07] text-sm">
         {error && "*" + error}
       </p>
-    </div>
+    </>
   );
 };
 

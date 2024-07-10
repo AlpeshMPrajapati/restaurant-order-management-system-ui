@@ -69,7 +69,7 @@ const Header = () => {
           </Link>
         )}
         {isAdmin && (
-          <Link to="/dashboard">
+          <Link to="/admin/dashboard">
             <button className="bg-gray-100 py-2 px-4 rounded-lg border border-gray-200 hover:bg-gray-200">
               Dashboard
             </button>

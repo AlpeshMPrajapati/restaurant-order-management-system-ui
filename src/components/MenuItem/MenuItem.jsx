@@ -19,7 +19,7 @@ const MenuItem = (props) => {
           </div>
         </Link>
         <div className="details pt-1 flex justify-between">
-          <h4>{name}</h4><p>{price}</p>
+          <h4>{name}</h4><p>price: ₹{price}</p>
           <div className="flex flex-col items-end">
             <p className="pr-2">
               <FcLike size={20} />
