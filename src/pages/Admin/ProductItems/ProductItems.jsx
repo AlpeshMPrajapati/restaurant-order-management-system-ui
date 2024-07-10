@@ -2,14 +2,25 @@ import React, { useEffect, useState } from "react";
 import Table from "../../../components/common/Table/Table";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllCategoryItems } from "../../../redux/slices/MenuSlice";
+import { useNavigate } from "react-router-dom";
 
 const ProductItems = () => {
+  const navigate = useNavigate();
+
   const columns = [
-    { field: "id", label: "ID" },
-    { field: "name", label: "Name" },
-    { field: "category_name", label: "Category Name" },
-    { field: "price", label: "Price" },
-    { field: "is_available", label: "Status Available" },
+    { field: "id", label: "ID",link: false },
+    { field: "name", label: "Name",link: false },
+    { field: "category_name", label: "Category Name",link: false },
+    { field: "price", label: "Price",link: false },
+    { field: "is_available", label: "Status Available",link: false },
+  ];
+
+  const actions = [
+    {
+      type: "edit",
+      label: "Edit",
+      handler: (id) => navigate(`/product/edit/${id}`),
+    },
   ];
 
   const dispatch = useDispatch();
@@ -45,7 +56,7 @@ const ProductItems = () => {
         </div>
       </div>
       <div>
-        <Table columns={columns} data={data} />
+        <Table columns={columns} data={data} linkPrefix={"/product/edit"} actions={actions}/>
       </div>
     </div>
   );

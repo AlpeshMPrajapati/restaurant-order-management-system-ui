@@ -99,7 +99,18 @@ const AddProduct = () => {
         });
       }
     } else {
-      dispatch(createCategoryItem(formData));
+      data.productImage = data.productImage[0];
+      for (const key in data) {
+        formData.append(key, data[key]);
+      }
+      console.log(formData)
+      dispatch(createCategoryItem(formData)).then((res) => {
+        console.log(res)
+        if (res?.payload?.newMenuItem) {
+          toast.success("Item added successfully");
+          navigate("/products");
+        }
+      });
     }
   };
 
