@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 const MenuItem = (props) => {
   const { img, name, likeCount, id, addToCart, removeFromCart, cart,price } = props;
-  console.log(price)
+
   return (
     <>
       <div className="popular-dishes-img w-full md:w-[400px] lg:w-[300px] p-4 border rounded-md shadow-[4px_20px_12px_1px_#cbd5e0]">

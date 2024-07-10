@@ -2,11 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getMenuItemById } from "../../redux/slices/MenuSlice";
-
+import { add, remove } from "../../redux/slices/CartSlice";
+import toast from "react-hot-toast";
 const Item = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const { menuItem: item } = useSelector((state) => state.menu);
+  const cart = useSelector((state) => state.cart);
   const [quantity, setQuantity] = useState(1);
 
   const increment = () => {
@@ -19,52 +21,72 @@ const Item = () => {
     }
   };
 
-  const addToCart = () => {
-    console.log(`Added ${quantity} ${item.name}(s) to cart.`);
-    // Implement add to cart functionality
+  const addToCart = (item, quantity) => {
+    dispatch(add({ ...item, quantity }));
+    toast.success("Item added");
   };
+
+  const removeFromCart = (id) => {
+    dispatch(remove(id));
+    toast.error("Item removed");
+  };
+
   useEffect(() => {
     dispatch(getMenuItemById(id));
-  }, []);
+  }, [id]);
 
   return (
     <div className="flex flex-col md:flex-row max-w-4xl mx-auto my-10 bg-white rounded-lg shadow-lg overflow-hidden">
-    <div className="md:w-1/2">
-      <img className="w-full h-full object-cover" src={item.url} alt={item.name} />
-    </div>
-    <div className="p-6 md:w-1/2">
-      <div className="font-bold text-4xl mb-4 text-gray-800">{item.name}</div>
-      <p className="text-gray-600 text-lg mb-6 italic border-l-4 border-blue-500 pl-4">
-        {item.description}
-      </p>
-      <p className="text-gray-900 text-2xl mb-4">₹{item.price}</p>
-      <p className="text-gray-600 mb-2">Category: <span className="font-semibold">{item.category_name}</span></p>
-      <p className="text-gray-600 mb-6">Likes: <span className="font-semibold">{item.likeCount}</span></p>
-      <div className="flex items-center mb-6">
+      <div className="md:w-1/2">
+        <img
+          className="w-full h-full object-cover"
+          src={item.url}
+          alt={item.name}
+        />
+      </div>
+      <div className="p-6 md:w-1/2">
+        <div className="font-bold text-4xl mb-4 text-gray-800">{item.name}</div>
+        <p className="text-gray-600 text-lg mb-6 italic border-l-4 border-blue-500 pl-4">
+          {item.description}
+        </p>
+        <p className="text-gray-900 text-2xl mb-4">₹{item.price}</p>
+        <p className="text-gray-600 mb-2">
+          Category: <span className="font-semibold">{item.category_name}</span>
+        </p>
+        <p className="text-gray-600 mb-6">
+          Likes: <span className="font-semibold">{item.likeCount}</span>
+        </p>
+        <div className="flex items-center mb-6">
+          <button
+            className="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-l"
+            onClick={decrement}
+          >
+            -
+          </button>
+          <span className="bg-white text-gray-800 font-bold py-2 px-4 border-t border-b border-gray-300">
+            {quantity}
+          </span>
+          <button
+            className="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-r"
+            onClick={increment}
+          >
+            +
+          </button>
+        </div>
         <button
-          className="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-l"
-          onClick={decrement}
+          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition duration-300 ease-in-out"
+          onClick={() =>
+            cart.some((cartItem) => cartItem.id === item.id)
+              ? removeFromCart(item.id)
+              : addToCart(item, quantity)
+          }
         >
-          -
-        </button>
-        <span className="bg-white text-gray-800 font-bold py-2 px-4 border-t border-b border-gray-300">
-          {quantity}
-        </span>
-        <button
-          className="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-r"
-          onClick={increment}
-        >
-          +
+          {cart.some((cartItem) => cartItem.id === item.id)
+            ? "Remove From Cart"
+            : "Add to Cart"}
         </button>
       </div>
-      <button
-        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition duration-300 ease-in-out"
-        onClick={addToCart}
-      >
-        Add to Cart
-      </button>
     </div>
-  </div>
   );
 };
 

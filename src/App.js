@@ -11,7 +11,7 @@ import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { currUser, login } from "./redux/slices/AuthSlice";
+import { currUser } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
@@ -25,7 +25,7 @@ function App() {
   const auth = useSelector((state) => state.auth);
   useEffect(() => {
     dispatch(currUser());
-  }, []);
+  }, [dispatch]);
   return (
     <div className="">
       <Router>
