@@ -1,23 +1,31 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { FaTrash } from 'react-icons/fa';
-import { remove, updateCart } from '../../redux/slices/CartSlice';
+import React, { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { FaTrash } from "react-icons/fa";
+import { remove, updateCart } from "../../redux/slices/CartSlice";
+import { useNavigate } from "react-router-dom";
+import CheckoutModal from "../../components/CheckoutModal/CheckoutModal";
+import { fetchTables } from "../../redux/slices/TableSlice";
+import { createOrder } from "../../redux/slices/OrderSlice";
 
 const Cart = () => {
   const dispatch = useDispatch();
   const cart = useSelector((state) => state.cart);
+  const auth = useSelector((state) => state.auth);
+  const table = useSelector((state) => state.table);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   const getTotal = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
   };
 
   const handleIncrement = (itemId, currentQuantity) => {
-    dispatch(updateCart({itemId, quantity:currentQuantity + 1}));
+    dispatch(updateCart({ itemId, quantity: currentQuantity + 1 }));
   };
 
   const handleDecrement = (itemId, currentQuantity) => {
     if (currentQuantity > 1) {
-      dispatch(updateCart({itemId, quantity:currentQuantity - 1}));
+      dispatch(updateCart({ itemId, quantity: currentQuantity - 1 }));
     } else {
       dispatch(remove(itemId));
     }
@@ -26,7 +34,31 @@ const Cart = () => {
   const handleRemove = (itemId) => {
     dispatch(remove(itemId));
   };
-  console.log(cart)
+
+  const openModal = () => {
+    console.log(auth)
+    if (auth.isLoggedIn) {
+      setIsModalOpen(true);
+    } else {
+      console.log("first")
+      navigate("/login");
+    }
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleOrder = (order) => {
+    const newOrder = {...order,userId:auth.user.userDetail.id}
+    dispatch(createOrder(newOrder))
+    console.log('Order placed:', order);
+  };
+
+  useEffect(()=>{
+    dispatch(fetchTables());
+  },[])
+  console.log(cart);
   return (
     <div className="w-full max-w-4xl mx-auto my-10 bg-white rounded-lg shadow-lg p-6">
       <h2 className="text-3xl font-bold mb-4">Cart</h2>
@@ -37,9 +69,16 @@ const Cart = () => {
         <>
           <div className="mb-6">
             {cart.map((item) => (
-              <div key={item?.id} className="flex justify-between items-center mb-4 border-b pb-4">
+              <div
+                key={item?.id}
+                className="flex justify-between items-center mb-4 border-b pb-4"
+              >
                 <div className="w-1/4">
-                  <img className="w-full h-full object-cover rounded" src={item?.url} alt={item.name} />
+                  <img
+                    className="w-full h-full object-cover rounded"
+                    src={item?.url}
+                    alt={item.name}
+                  />
                 </div>
                 <div className="w-1/2 pl-4">
                   <h3 className="text-xl font-semibold">{item.name}</h3>
@@ -64,7 +103,9 @@ const Cart = () => {
                   </div>
                 </div>
                 <div className="w-1/6 text-right">
-                  <div className="text-xl font-semibold">₹{item.price * item.quantity}</div>
+                  <div className="text-xl font-semibold">
+                    ₹{item.price * item.quantity}
+                  </div>
                   <button
                     className="text-red-500 hover:text-red-700 mt-2"
                     onClick={() => handleRemove(item.id)}
@@ -76,11 +117,22 @@ const Cart = () => {
             ))}
           </div>
           <div className="text-2xl font-bold mb-4">Total: ₹{getTotal()}</div>
-          <button className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-6 rounded transition duration-300 ease-in-out">
+          <button
+            className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-6 rounded transition duration-300 ease-in-out"
+            onClick={openModal}
+          >
             Checkout
           </button>
         </>
       )}
+      <CheckoutModal
+        isOpen={isModalOpen}
+        closeModal={closeModal}
+        cart={cart}
+        total={getTotal()}
+        tables={table.tables.filter((table) => table.is_available)}
+        handleOrder={handleOrder}
+      />
     </div>
   );
 };

@@ -21,6 +21,7 @@ import ProductItems from "./pages/Admin/ProductItems/ProductItems";
 import AdminLayout from "./pages/Admin/Layout";
 import Dashboard from "./pages/Admin/Dashboard/Dashboard";
 import Orders from "./pages/Admin/Orders/Orders";
+import TableForm from "./pages/Admin/Tables/AddTable/AddTable";
 
 axios.defaults.baseURL = "http://localhost:8000";
 axios.defaults.withCredentials = true;
@@ -44,6 +45,7 @@ function App() {
               <Route path="/products" element={<ProductItems />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/product/add" element={<AddProduct />} />
+              <Route path="/table/add" element={<TableForm />} />
               <Route path="/product/edit/:id" element={<AddProduct />} />
             </Route>
           )}

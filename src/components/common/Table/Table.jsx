@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Pagination from "../Pagination/Pagination";
 import { Link } from "react-router-dom";
 
-const Table = ({ data, columns }) => {
+const Table = ({ data, columns, linkPrefix, actions }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
@@ -15,51 +15,84 @@ const Table = ({ data, columns }) => {
   };
 
   return (
-    <div>
-      <table className="w-full table-auto border">
-        <thead>
-          <tr className="bg-gray-200 text-gray-600">
+    <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-gray-200">
+        <thead className="bg-gray-50">
+          <tr>
             {columns.map((column, index) => (
-              <th key={index} className="px-4 py-2">
+              <th
+                key={index}
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 {column.label}
               </th>
             ))}
+            {actions?.length > 0 && (
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Actions
+              </th>
+            )}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="bg-white divide-y divide-gray-200">
           {currentItems.length > 0 ? (
-            currentItems.map((row, index) => (
-              <tr key={index} className="hover:bg-gray-100">
-                {columns.map((column, columnIndex) => (
-                  <td key={columnIndex} className="px-4 py-2 text-center">
-                    <Link to={`/product/edit/${row.id}`}>
-                      {row[column.field].toString()}
-                    </Link>
+            currentItems.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {columns.map((column, colIndex) => (
+                  <td
+                    key={colIndex}
+                    className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                  >
+                    {column?.link ? (
+                      <Link to={`${linkPrefix}/${row.id}`}>
+                        {row[column.field]?.toString()}
+                      </Link>
+                    ) : (
+                      row[column.field]?.toString()
+                    )}
                   </td>
                 ))}
+                {actions?.length > 0 && (
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {actions.map((action, actionIndex) => (
+                      <button
+                        key={actionIndex}
+                        onClick={() => action.handler(row.id)}
+                        className={`text-white ${
+                          action.type === "edit"
+                            ? "bg-blue-500 hover:bg-blue-600"
+                            : action.type === "delete"
+                            ? "bg-red-500 hover:bg-red-600"
+                            : "bg-gray-500 hover:bg-gray-600"
+                        } px-4 py-2 rounded`}
+                      >
+                        {action.label}
+                      </button>
+                    ))}
+                  </td>
+                )}
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={5} className="text-center">
+              <td colSpan={columns.length + (actions?.length > 0 ? 1 : 0)} className="text-center py-4">
                 No Data Found
               </td>
             </tr>
           )}
         </tbody>
       </table>
-      <div className="pagination">
-        {data?.length > 10 && (
-          <Pagination
-            totalPages={Math.ceil(data?.length / itemsPerPage)}
-            itemsPerPage={itemsPerPage}
-            currentPage={currentPage}
-            onPageChange={onPageChange}
-          />
-        )}
-      </div>
+      {data?.length > itemsPerPage && (
+        <Pagination
+          totalPages={Math.ceil(data.length / itemsPerPage)}
+          itemsPerPage={itemsPerPage}
+          currentPage={currentPage}
+          onPageChange={onPageChange}
+        />
+      )}
     </div>
   );
 };
 
 export default Table;
+  

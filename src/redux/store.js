@@ -4,6 +4,8 @@ import AuthSlice from "./slices/AuthSlice";
 import MenuSlice from "./slices/MenuSlice";
 import storage from "redux-persist/lib/storage";
 import { persistStore, persistReducer } from "redux-persist";
+import OrderSlice from "./slices/OrderSlice";
+import TableSlice from "./slices/TableSlice";
 const persistConfig = {
   key: "root",
   storage,
@@ -14,6 +16,8 @@ const rootReducer = combineSlices({
   cart: CartSlice,
   auth: AuthSlice,
   menu: MenuSlice,
+  order: OrderSlice,
+  table:TableSlice
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
