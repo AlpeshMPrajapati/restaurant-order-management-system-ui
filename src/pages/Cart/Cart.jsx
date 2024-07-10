@@ -26,7 +26,7 @@ const Cart = () => {
   const handleRemove = (itemId) => {
     dispatch(remove(itemId));
   };
-
+  console.log(cart)
   return (
     <div className="w-full max-w-4xl mx-auto my-10 bg-white rounded-lg shadow-lg p-6">
       <h2 className="text-3xl font-bold mb-4">Cart</h2>
@@ -39,7 +39,7 @@ const Cart = () => {
             {cart.map((item) => (
               <div key={item?.id} className="flex justify-between items-center mb-4 border-b pb-4">
                 <div className="w-1/4">
-                  <img className="w-full h-full object-cover rounded" src={item?.assets[0]?.url} alt={item.name} />
+                  <img className="w-full h-full object-cover rounded" src={item?.url} alt={item.name} />
                 </div>
                 <div className="w-1/2 pl-4">
                   <h3 className="text-xl font-semibold">{item.name}</h3>

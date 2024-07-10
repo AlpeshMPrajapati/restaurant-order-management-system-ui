@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { getMenuItems } from "../../redux/slices/MenuSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
 import { add, remove } from "../../redux/slices/CartSlice";
-import { Link } from "react-router-dom";
 
 const Menu = () => {
   const [category, setCategory] = useState([]);
@@ -14,7 +13,12 @@ const Menu = () => {
 
   const dispatch = useDispatch();
   const addToCart = (item) => {
-    dispatch(add({...item,quantity:1}));
+    const newItem = {...item};
+    newItem.url = item.assets[0].url;
+    newItem.likeCount = item.likes.length;
+    delete newItem.assets;
+    delete newItem.likes;
+    dispatch(add({...newItem,quantity:1}));
   };
   const removeFromCart = (id) => {
     dispatch(remove(id));
@@ -50,7 +54,6 @@ const Menu = () => {
 
   useEffect(() => {
     filterCategoryItems(filterCategory);
-    console.log("first");
   }, [menu.menuItems, filterCategory]);
 
   return (
@@ -60,7 +63,7 @@ const Menu = () => {
         <div className="flex items-center justify-center">
           <button
             className={`${
-              filterCategory == "All"
+              filterCategory === "All"
                 ? "bg-orange-500 hover:bg-orange-700 text-white"
                 : "bg-gray-100 hover:bg-gray-200 text-gray-800"
             } font-bold py-2 px-6 rounded inline-flex items-center shadow-md`}
@@ -73,7 +76,7 @@ const Menu = () => {
               <button
                 key={index}
                 className={`${
-                  filterCategory == item
+                  filterCategory === item
                     ? "bg-orange-500 hover:bg-orange-700 text-white"
                     : "bg-gray-100 hover:bg-gray-200 text-gray-800"
                 } font-bold py-2 px-6 rounded inline-flex items-center shadow-md`}

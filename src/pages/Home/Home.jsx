@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { add, remove } from "../../redux/slices/CartSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
@@ -11,16 +11,16 @@ const Home = () => {
   const dispatch = useDispatch();
   const addToCart = useCallback(
     (item) => {
-      dispatch(add(item));
+      dispatch(add({...item,quantity:1}));
     },
-    [cartItem]
+    [dispatch]
   );
 
   const removeFromCart = useCallback(
     (id) => {
       dispatch(remove(id));
     },
-    [cartItem]
+    [dispatch]
   );
 
   useEffect(() => {

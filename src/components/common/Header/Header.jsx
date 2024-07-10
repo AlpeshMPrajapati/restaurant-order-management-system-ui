@@ -1,8 +1,8 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { login, logout } from "../../../redux/slices/AuthSlice";
+import { logout } from "../../../redux/slices/AuthSlice";
 
 const Header = () => {
   const auth = useSelector((state) => state.auth);
@@ -20,10 +20,6 @@ const Header = () => {
       }
     });
   };
-
-  useEffect(() => {
-    console.log("header");
-  }, [auth.isLoggedIn, logout, login]);
 
   const isAdmin = auth.isLoggedIn && auth.user.userDetail.role_id === 2;
 
