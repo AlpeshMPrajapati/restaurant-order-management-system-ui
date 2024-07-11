@@ -20,7 +20,7 @@ const Login = () => {
     register,
     formState: { errors },
     handleSubmit,
-  } = useForm({ mode: "all", });
+  } = useForm({ mode: "all", resolver: zodResolver(loginSchema) });
   const auth = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -28,11 +28,10 @@ const Login = () => {
   const onSubmit = (data) => {
     dispatch(login(data)).then((res) => {
       if (res.payload.success) {
-        toast.success("login successfully")
+        toast.success("login successfully");
         navigate("/");
-      }
-      else{
-        toast.error(res.payload)
+      } else {
+        toast.error(res.payload);
       }
     });
   };

@@ -10,6 +10,8 @@ const AdminLayout = () => {
     { path: "/product/add", name: "Add Product" },
     { path: "/products", name: "Product Listing" },
     { path: "/orders", name: "Orders" },
+    { path: "/table/add", name: "Add Table" },
+    { path: "/tables", name: "Tables" },
   ];
 
   return (
@@ -17,7 +19,7 @@ const AdminLayout = () => {
       <div className="sidebar w-64 bg-gray-200 hidden lg:block">
         <SideBar routes={routes} />
       </div>
-      <div className="main-content flex-1 p-4">
+      <div className="main-content flex-1 p-4 overflow-y-auto">
         <Outlet />
       </div>
     </div>

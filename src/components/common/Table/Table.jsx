@@ -41,7 +41,7 @@ const Table = ({ data, columns, linkPrefix, actions }) => {
                 {columns.map((column, colIndex) => (
                   <td
                     key={colIndex}
-                    className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                    className="px-6 py-2 whitespace-nowrap text-sm text-gray-500"
                   >
                     {column?.link ? (
                       <Link to={`${linkPrefix}/${row.id}`}>
@@ -53,12 +53,12 @@ const Table = ({ data, columns, linkPrefix, actions }) => {
                   </td>
                 ))}
                 {actions?.length > 0 && (
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-2 whitespace-nowrap flex gap-2 text-sm text-gray-500">
                     {actions.map((action, actionIndex) => (
                       <button
                         key={actionIndex}
                         onClick={() => action.handler(row.id)}
-                        className={`text-white ${
+                        className={`text-white  ${
                           action.type === "edit"
                             ? "bg-blue-500 hover:bg-blue-600"
                             : action.type === "delete"

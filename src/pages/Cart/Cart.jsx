@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { FaTrash } from "react-icons/fa";
-import { remove, updateCart } from "../../redux/slices/CartSlice";
+import { clearCart, remove, updateCart } from "../../redux/slices/CartSlice";
 import { useNavigate } from "react-router-dom";
 import CheckoutModal from "../../components/CheckoutModal/CheckoutModal";
 import { fetchTables } from "../../redux/slices/TableSlice";
 import { createOrder } from "../../redux/slices/OrderSlice";
+import toast from "react-hot-toast";
 
 const Cart = () => {
   const dispatch = useDispatch();
@@ -51,14 +52,20 @@ const Cart = () => {
 
   const handleOrder = (order) => {
     const newOrder = {...order,userId:auth.user.userDetail.id}
-    dispatch(createOrder(newOrder))
-    console.log('Order placed:', order);
+    dispatch(createOrder(newOrder)).then((res)=>{
+      if(res.payload){
+        toast.success("Order Placed !")
+        dispatch(clearCart()).then((res)=>{
+          navigate("/")
+        })
+      }
+    })
   };
 
   useEffect(()=>{
     dispatch(fetchTables());
-  },[])
-  console.log(cart);
+  },[dispatch])
+
   return (
     <div className="w-full max-w-4xl mx-auto my-10 bg-white rounded-lg shadow-lg p-6">
       <h2 className="text-3xl font-bold mb-4">Cart</h2>

@@ -1,12 +1,17 @@
+import { useSelector } from "react-redux";
 import { NavLink } from "react-router-dom";
 
-function Sidebar({routes}) {
+function Sidebar({ routes }) {
+  const auth = useSelector((state) => state.auth);
+
   return (
     <div className="flex flex-col h-screen bg-gray-100 w-64">
       <div className="flex items-center justify-between p-4 bg-white shadow-md">
         <div className="flex items-center">
-          <div className="w-8 h-8 rounded-full bg-gray-300 mr-4" />
-          <h1 className="text-lg font-bold">Star Events</h1>
+          <div className="w-8 h-8 rounded-full bg-gray-300 mr-4">
+            <img src={auth.user.profile} alt="" className="w-full p-1"/>
+          </div>
+          <h1 className="text-lg font-bold">{auth.user.userDetail.first_name}</h1>
         </div>
       </div>
       <div className="flex flex-col py-4">
