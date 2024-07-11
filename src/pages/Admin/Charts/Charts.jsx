@@ -1,76 +1,99 @@
-import React from 'react';
-import Chart from 'react-apexcharts';
+import React, { useEffect } from "react";
+import Chart from "react-apexcharts";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchMonthWiseOrder,
+  fetchMonthWiseRevenue,
+  fetchTrendingItems,
+} from "../../../redux/slices/DashboardSlice";
 
 const Charts = () => {
-  const salesOptions = {
+  const dispatch = useDispatch();
+  const dashboard = useSelector((state) => state.dashboard);
+
+  useEffect(() => {
+    dispatch(fetchMonthWiseOrder());
+    dispatch(fetchTrendingItems());
+    dispatch(fetchMonthWiseRevenue());
+  }, [dispatch]);
+
+  const monthWiseOrder = {
     chart: {
-      type: 'line'
+      type: "line",
     },
-    series: [{
-      name: 'sales',
-      data: [30, 40, 35, 50, 49, 60, 70, 91, 125]
-    }],
+    series: [
+      {
+        name: "orders",
+        data: dashboard.monthWiseOrder?.map((order) => order.order_count),
+      },
+    ],
     xaxis: {
-      categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
-    }
+      categories: dashboard.monthWiseOrder?.map((order) => order.month),
+    },
   };
 
-  const visitorsOptions = {
-    chart: {
-      type: 'line'
-    },
-    series: [{
-      name: 'visitors',
-      data: [900, 800, 700, 600, 500, 400, 300, 200, 100]
-    }],
-    xaxis: {
-      categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
-    }
+  const trendingItems = {
+    series: dashboard.trendingItems.map((item) => Number(item.total_quantity)),
+
+    labels: dashboard.trendingItems.map((item) => item.name),
   };
 
-  const usersOptions = {
+  const monthWiseRevenue = {
     chart: {
-      type: 'line'
+      type: "line",
     },
-    series: [{
-      name: 'new users',
-      data: [100, 200, 300, 400, 500, 600, 700, 800, 900]
-    }],
+    series: [
+      {
+        name: "revenue in Rupee",
+        data: dashboard.monthWiseRevenue.map((revenue) => revenue.total_amount),
+      },
+    ],
     xaxis: {
-      categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
-    }
-  };
-
-  const ordersOptions = {
-    chart: {
-      type: 'line'
+      categories: [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ],
     },
-    series: [{
-      name: 'orders',
-      data: [90, 80, 70, 60, 50, 40, 30, 20, 10]
-    }],
-    xaxis: {
-      categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
-    }
   };
-
+  console.log(dashboard.monthWiseRevenue);
   return (
     <div className="grid grid-cols-2 gap-4 p-4">
       <div className="p-4 bg-white rounded shadow">
-        <h2 className="text-lg font-bold mb-2">Sales Graph</h2>
-        <Chart options={salesOptions} series={salesOptions.series} type="line" height={200} />
-      </div>
-      <div className="p-4 bg-white rounded shadow">
-        <h2 className="text-lg font-bold mb-2">Total Visitors</h2>
-        <Chart options={visitorsOptions} series={visitorsOptions.series} type="line" height={200} />
-      </div>
-      <div className="p-4 bg-white rounded shadow">
-        <h2 className="text-lg font-bold mb-2">New Users</h2>
-        <Chart options={usersOptions} series={usersOptions.series} type="line" height={200} />
+        <h2 className="text-lg font-bold mb-2">Trending Items</h2>
+        <Chart
+          options={trendingItems}
+          series={trendingItems.series}
+          type="pie"
+          height={200}
+        />
       </div>
       <div className="p-4 bg-white rounded shadow">
         <h2 className="text-lg font-bold mb-2">Total Orders</h2>
-        <Chart options={ordersOptions} series={ordersOptions.series} type="line" height={200} />
+        <Chart
+          options={monthWiseOrder}
+          series={monthWiseOrder.series}
+          type="line"
+          height={200}
+        />
+      </div>
+      <div className="p-4 bg-white rounded shadow">
+        <h2 className="text-lg font-bold mb-2">Monthly Revenue</h2>
+        <Chart
+          options={monthWiseRevenue}
+          series={monthWiseRevenue.series}
+          type="line"
+          height={200}
+        />
       </div>
     </div>
   );

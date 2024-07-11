@@ -13,6 +13,7 @@ import {
 } from "../../../../redux/slices/TableSlice";
 import toast from "react-hot-toast";
 import { handleKeyPress } from "../../../../validation/number.validation";
+import RadioButtons from "../../../../components/common/RadioButtons/RadioButtons";
 
 const tableSchema = z.object({
   tableNo: z
@@ -28,6 +29,10 @@ const tableSchema = z.object({
     })
     .min(1, "Capacity must be at least 1")
     .max(100, "Capacity must be at most 100"),
+    is_available: z.string({
+      required_error:"status is required",
+      message:"status is required"
+    }).optional()
 });
 
 const TableForm = () => {
@@ -78,13 +83,15 @@ const TableForm = () => {
   }, [id, dispatch]);
 
   useEffect(() => {
-    if (table) {
+    if (table.table) {
+      const val = table.table?.is_available.toString();
       reset({
-        tableNo: table.table_no,
-        capacity: table.capacity,
+        tableNo: table.table.table_no,
+        capacity: table.table.capacity,
+        is_available: val
       });
     }
-  }, [table.tables, reset]);
+  }, [table.table, reset]);
 
   return (
     <div className="container w-full max-w-[600px] mx-auto p-4">
@@ -120,6 +127,22 @@ const TableForm = () => {
             error={errors.capacity?.message}
           />
         </div>
+
+        {id && (
+          <div className="mb-4">
+            <RadioButtons
+              label="Available"
+              name="is_available"
+              value={table.table?.is_available.toString()}
+              register={register("is_available")}
+              radios={[
+                { label: "Yes", value: "true" },
+                { label: "No", value: "false" },
+              ]}
+              error={errors.is_available?.message}
+            />
+          </div>
+        )}
 
         <div className="flex items-center justify-between">
           <Button
