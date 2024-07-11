@@ -91,6 +91,14 @@ export const deleteMenuItem = createAsyncThunk(
   }
 );
 
+export const deleteCategoryItem = createAsyncThunk(
+  "menu/deleteCategoryItem",
+  async (id) => {
+    const res = await axios.delete(`/category-items/${id}`);
+    return res.data;
+  }
+);
+
 const MenuSlice = createSlice({
   name: "menu",
   initialState: {
@@ -211,6 +219,24 @@ const MenuSlice = createSlice({
         }
       })
       .addCase(deleteMenuItem.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      });
+    builder
+      .addCase(deleteCategoryItem.pending, (state, action) => {
+        state.error = false;
+        state.loading = true;
+      })
+      .addCase(deleteCategoryItem.fulfilled, (state, action) => {
+        state.loading = false;
+        const index = state.categoryItems.findIndex(
+          (menuItem) => menuItem.id === action.payload.id
+        );
+        if (index !== -1) {
+          state.categoryItems.splice(index, 1);
+        }
+      })
+      .addCase(deleteCategoryItem.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

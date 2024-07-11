@@ -67,7 +67,7 @@ const initialState = {
 };
 
 // Table slice
-const tableSlice = createSlice({
+const TableSlice = createSlice({
   name: "tables",
   initialState,
   reducers: {
@@ -143,6 +143,6 @@ const tableSlice = createSlice({
   },
 });
 
-export const { clearTableError } = tableSlice.actions;
+export const { clearTableError } = TableSlice.actions;
 
-export default tableSlice.reducer;
+export default TableSlice.reducer;
