@@ -4,16 +4,11 @@ import Input from "../../components/common/Input/Input";
 import Button from "../../components/common/Button/Button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, login } from "../../redux/slices/AuthSlice";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
+import { loginSchema } from "../../validation/auth.validation";
 
 const Login = () => {
   const {
@@ -21,17 +16,17 @@ const Login = () => {
     formState: { errors },
     handleSubmit,
   } = useForm({ mode: "all", resolver: zodResolver(loginSchema) });
-  const auth = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const onSubmit = (data) => {
     dispatch(login(data)).then((res) => {
-      if (res.payload.success) {
+      console.log(res)
+      if (res.payload?.success) {
         toast.success("login successfully");
         navigate("/");
       } else {
-        toast.error(res.payload);
+        toast.error(res?.payload || "Something went wrong, Please try again!");
       }
     });
   };
@@ -70,9 +65,6 @@ const Login = () => {
               className="bg-blue-500 text-white hover:bg-blue-600"
             />
           </div>
-          <p className="w-full mt-1 h-[5px] text-[#f51f07] text-center">
-            {auth.error ? (!Array.isArray(auth.error) ? auth.error : "") : ""}
-          </p>
         </form>
       </div>
     </div>

@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import Input from "../../../components/common/Input/Input";
 import DropDown from "../../../components/common/DropDown/DropDown";
-import axios from "axios";
 import Button from "../../../components/common/Button/Button";
 import RadioButtons from "../../../components/common/RadioButtons/RadioButtons";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   createCategoryItem,
-  getMenuItemById,
   updateCategoryItem,
 } from "../../../redux/slices/MenuSlice";
 import { handleKeyPress } from "../../../validation/number.validation";
@@ -18,43 +15,17 @@ import TextArea from "../../../components/common/TextArea/TextArea";
 import { useNavigate, useParams } from "react-router-dom";
 import { IoIosRemoveCircleOutline } from "react-icons/io";
 import toast from "react-hot-toast";
+import { axiosGET } from "../../../services/axios.services";
+import { createProductSchema } from "../../../validation/product.validation";
+import { getCategoryItemById } from "../../../services/product.services";
 
-const productSchema = z.object({
-  name: z
-    .string({
-      required_error: "Product name is required",
-      message: "Product name is required",
-    })
-    .min(3, "Product Name at least 3 character"),
-  categoryId: z.string().min(1, "Category is required"),
-  price: z
-    .string({
-      required_error: "Price is required",
-      message: "Price is required",
-    })
-    .min(1, "Please Enter Price"),
-  description: z
-    .string({
-      required_error: "Description is Required",
-      message: "Description is Required",
-    })
-    .min(1, "Description is required"),
-  isAvailable: z.string({
-    required_error: "isAvailbale is Required",
-    message: "isAvailbale is Required",
-  }),
-  productImage: z
-    .instanceof(FileList)
-    .refine((file) => {
-      return !file || file[0]?.size <= 1024 * 1024 * 3;
-    }, "File size must be less than 3MB")
-    .refine((file) => {
-      return ["image/png", "image/jpg", "image/jpeg"].includes(file[0]?.type);
-    }, "File must be a PNG, JPG or JPEG")
-    .optional(),
-});
+const ProductForm = () => {
+  const [formData, setFormData] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-const AddProduct = () => {
   const {
     register,
     handleSubmit,
@@ -62,35 +33,30 @@ const AddProduct = () => {
     reset,
   } = useForm({
     mode: "all",
-    resolver: zodResolver(productSchema),
+    resolver: zodResolver(createProductSchema(id ? true : false)),
   });
 
-  const [data, setData] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const dispatch = useDispatch();
-  const { id } = useParams();
-  const menu = useSelector((state) => state.menu);
-  const navigate = useNavigate();
-
   const onSubmit = (data) => {
-    const formData = new FormData();
+    const newFormData = new FormData();
     if (id) {
       if (data && data.productImage && data.productImage[0]) {
-        formData.append("id", id);
+        newFormData.append("id", id);
         data.productImage = data.productImage[0];
         for (const key in data) {
-          formData.append(key, data[key]);
+          newFormData.append(key, data[key]);
         }
-        dispatch(updateCategoryItem({ id: id, data: formData })).then((res) => {
-          if (res?.payload && res?.payload?.id) {
-            toast.success("Item updated successfully");
-            navigate("/products");
+        dispatch(updateCategoryItem({ id: id, data: newFormData })).then(
+          (res) => {
+            if (res?.payload && res?.payload?.id) {
+              toast.success("Item updated successfully");
+              navigate("/products");
+            }
           }
-        });
-        console.log(formData);
+        );
+        console.log(newFormData);
       } else {
         data.id = id;
-        data.url = menu.menuItem.url;
+        data.url = formData.url;
         dispatch(updateCategoryItem({ id, data })).then((res) => {
           if (res?.payload && res?.payload?.id) {
             toast.success("Item updated successfully");
@@ -101,11 +67,11 @@ const AddProduct = () => {
     } else {
       data.productImage = data.productImage[0];
       for (const key in data) {
-        formData.append(key, data[key]);
+        newFormData.append(key, data[key]);
       }
-      console.log(formData)
-      dispatch(createCategoryItem(formData)).then((res) => {
-        console.log(res)
+      console.log(newFormData);
+      dispatch(createCategoryItem(newFormData)).then((res) => {
+        console.log(res);
         if (res?.payload?.newMenuItem) {
           toast.success("Item added successfully");
           navigate("/products");
@@ -115,52 +81,52 @@ const AddProduct = () => {
   };
 
   const handleRemoveImg = () => {
-    setData((prev) => ({ ...prev, url: "" }));
+    setFormData((prev) => ({ ...prev, url: "" }));
+  };
+
+  const getCategories = async () => {
+    try {
+      const res = await axiosGET("/categories");
+      const categories = res.data.map((item) => ({
+        id: item.id,
+        name: item.name,
+      }));
+
+      return categories;
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   useEffect(() => {
-    const getCategories = async () => {
-      try {
-        const res = await axios.get("/categories");
-        setCategories(
-          res.data.data.map((item) => ({ id: item.id, name: item.name }))
-        );
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    getCategories();
-  }, [dispatch]);
+    getCategories().then((res) => {
+      setCategories(res);
+    });
+  }, []);
 
   useEffect(() => {
     if (id) {
-      dispatch(getMenuItemById(id));
-    }
-  }, [id, dispatch]);
+      getCategoryItemById(id).then(async (res) => {
+        const categories = await getCategories();
 
-  useEffect(() => {
-    if (menu.menuItem) {
-      const menuData = Object.keys(menu.menuItem).reduce((acc, key) => {
-        acc[key] = menu.menuItem[key].toString();
-        return acc;
-      }, {});
+        const menuData = Object.keys(res.data).reduce((acc, key) => {
+          acc[key] = res.data[key].toString();
+          return acc;
+        }, {});
+        menuData.categoryId = categories
+          .find((item) => item.name === menuData.category_name)
+          ?.id.toString();
 
-      menuData.categoryId = categories
-        .find((item) => item.name === menuData.category_name)
-        ?.id.toString();
-
-      menuData.isAvailable = menuData.is_available;
-      delete menuData.category_name;
-      delete menuData.is_available;
-
-      setData(menuData);
-      reset(menuData);
+        menuData.isAvailable = menuData.is_available;
+        setFormData(menuData);
+        reset(menuData);
+      });
     }
     // eslint-disable-next-line
-  }, [menu.menuItem, categories]);
+  }, [id]);
 
   return (
-    <div className="container w-full max-w-[900px] mx-auto p-4">
+    <div className="container w-full mx-auto p-4">
       <h1 className="text-2xl text-center font-bold mb-4">
         {id ? "Edit Product" : "Add Product"}
       </h1>
@@ -188,7 +154,7 @@ const AddProduct = () => {
               id="categoryId"
               register={register("categoryId")}
               error={errors.categoryId?.message}
-              options={["Select Category", ...categories]}
+              options={[{ id: "", name: "Select Category" }, ...categories]}
             />
           </div>
         )}
@@ -217,10 +183,10 @@ const AddProduct = () => {
           />
         </div>
         <div className="mb-4">
-          {data?.url ? (
+          {formData?.url ? (
             <div>
               <div className="img">
-                <img src={menu.menuItem.url} alt="img" width={100} />
+                <img src={formData.url} alt="img" width={100} />
               </div>
               <div className="cancel">
                 <IoIosRemoveCircleOutline onClick={handleRemoveImg} />
@@ -263,4 +229,4 @@ const AddProduct = () => {
   );
 };
 
-export default AddProduct;
+export default ProductForm;

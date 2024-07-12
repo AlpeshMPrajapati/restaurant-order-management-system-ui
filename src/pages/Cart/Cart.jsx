@@ -53,11 +53,11 @@ const Cart = () => {
   const handleOrder = (order) => {
     const newOrder = {...order,userId:auth.user.userDetail.id}
     dispatch(createOrder(newOrder)).then((res)=>{
+      console.log(res)
       if(res.payload){
         toast.success("Order Placed !")
-        dispatch(clearCart()).then((res)=>{
-          navigate("/")
-        })
+        dispatch(clearCart())
+        navigate("/")
       }
     })
   };

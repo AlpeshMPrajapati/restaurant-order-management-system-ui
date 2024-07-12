@@ -3,7 +3,6 @@ import React from "react";
 const RadioButtons = (props) => {
   //eslint-disable-next-line
   const { label, value, name, id, type, onChange,selectedValue,register,radios, error, ...other } = props;
-  console.log(value)
   return (
     <>
       <label className="block text-gray-700 text-sm font-bold mb-2">

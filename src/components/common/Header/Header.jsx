@@ -21,7 +21,7 @@ const Header = () => {
     });
   };
 
-  const isAdmin = auth.isLoggedIn && auth.user.userDetail.role_id === 2;
+  const isAdmin = auth.isLoggedIn && auth.user.userDetail?.role_id === 2;
 
   return (
     <div className="flex justify-between items-center w-full p-4 shadow-md">

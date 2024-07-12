@@ -1,51 +1,24 @@
 // Signup.js
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import Input from "../../components/common/Input/Input";
 import TextArea from "../../components/common/TextArea/TextArea";
 import Button from "../../components/common/Button/Button";
-import { IoIosRemoveCircleOutline } from "react-icons/io";
-import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDispatch, useSelector } from "react-redux";
-import { clearError, signup } from "../../redux/slices/AuthSlice";
 import { handleKeyPress } from "../../validation/number.validation";
 import toast from "react-hot-toast";
-// zod schema for the signup page
-const signupSchema = z
-  .object({
-    firstName: z.string().min(3),
-    lastName: z.string().min(3),
-    email: z.string().email({ message: "Email is required" }),
-    password: z.string().min(6, { message: "Password is required" }),
-    confirmPassword: z
-      .string()
-      .min(6, { message: "Confirm Password is required" }),
-    address: z.string().min(1, { message: "Address is required" }),
-    phoneNo: z.string().min(10, { message: "Phone number is required" }),
-    avatar: z
-      .instanceof(FileList)
-      .refine((file) => {
-        console.log(file);
-        return !file || file[0]?.size <= 1024 * 1024 * 3;
-      }, "File size must be less than 3MB")
-      .refine((file) => {
-        return ["image/png", "image/jpg", "image/jpeg"].includes(file[0]?.type);
-      }, "File must be a PNG, JPG or JPEG"),
-  })
-  .refine(
-    (data) => data.password === data.confirmPassword,
-    "Passwords do not match"
-  );
+import { signupSchema } from "../../validation/auth.validation";
+import { signup } from "../../services/auth.services";
+import { clearError } from "../../redux/slices/AuthSlice";
+
 const Signup = () => {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ mode: "all", resolver: zodResolver(signupSchema) });
-  const auth = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -56,8 +29,8 @@ const Signup = () => {
       formData.append(key, data[key]);
     }
 
-    dispatch(signup(formData)).then((res) => {
-      if (res.payload.success) {
+    signup(formData).then((res) => {
+      if (res.success) {
         toast.success("Account Created Successfully");
         navigate("/");
       } else {
@@ -171,9 +144,6 @@ const Signup = () => {
               className="bg-blue-500 text-white hover:bg-blue-600 "
             />
           </div>
-          <p className="w-full mt-1 h-[5px] text-[#f51f07] text-center col-span-2">
-            {auth.error ? (!Array.isArray(auth.error) ? auth.error : "") : ""}
-          </p>
         </form>
       </div>
     </div>

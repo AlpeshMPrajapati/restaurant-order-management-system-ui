@@ -24,11 +24,12 @@ const CheckoutModal = ({
       price: item.price,
     }));
     const order = {
-      tableId: selectedTable,
+      tableId: Number(selectedTable),
       total: total,
       start_time: new Date(), // This will be sent to the backend
       orderItems,
     };
+    console.log(order);
     handleOrder(order);
     closeModal();
   };
@@ -38,7 +39,7 @@ const CheckoutModal = ({
   }
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-
+  console.log(tables);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-lg">
@@ -63,7 +64,7 @@ const CheckoutModal = ({
               >
                 {tables.map((table) => (
                   <option key={table.id} value={table.id}>
-                    Table {table.number} - Capacity {table.capacity}
+                    Table {table.table_no} - Capacity {table.capacity}
                   </option>
                 ))}
               </select>

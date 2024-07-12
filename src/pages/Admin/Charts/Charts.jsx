@@ -68,7 +68,7 @@ const Charts = () => {
   console.log(dashboard.monthWiseRevenue);
   return (
     <div className="grid grid-cols-2 gap-4 p-4">
-      <div className="p-4 bg-white rounded shadow">
+      <div className="p-4 bg-white rounded shadow w-full">
         <h2 className="text-lg font-bold mb-2">Trending Items</h2>
         <Chart
           options={trendingItems}
@@ -77,7 +77,7 @@ const Charts = () => {
           height={200}
         />
       </div>
-      <div className="p-4 bg-white rounded shadow">
+      <div className="p-4 bg-white rounded shadow w-full">
         <h2 className="text-lg font-bold mb-2">Total Orders</h2>
         <Chart
           options={monthWiseOrder}

@@ -1,15 +1,8 @@
 import React, { memo } from "react";
 
 const DropDown = (props) => {
-  const {
-    label,
-    name,
-    id,
-    error,
-    options,
-    register,
-    ...other
-  } = props;
+  const { label, name, id, error, options, register, ...other } = props;
+  console.log(options);
   return (
     <>
       <label
@@ -25,7 +18,15 @@ const DropDown = (props) => {
         {...other}
         className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
       >
-        <option value="">{options[0]}</option>
+        {options[0].id === "" ? (
+          <option value="">
+            {options[0]?.name}
+          </option>
+        ) : (
+          <option value={options[0]?.id}>
+            {options[0]?.name}
+          </option>
+        )}
         {options.map(
           (option, index) =>
             index > 0 && (
