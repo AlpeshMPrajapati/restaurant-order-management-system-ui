@@ -1,11 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import { axiosDELETE, axiosGET, axiosPOST, axiosPUT } from "../../services/axios.service";
 
 // Thunks for fetching, creating, updating, and deleting tables
 export const fetchTables = createAsyncThunk("tables/fetchTables", async (_, { rejectWithValue }) => {
   try {
-    const res = await axios.get("/tables");
-    return res.data.data;
+    const res = await axiosGET("/tables");
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages
@@ -15,8 +15,8 @@ export const fetchTables = createAsyncThunk("tables/fetchTables", async (_, { re
 
 export const fetchTableById = createAsyncThunk("tables/fetchTableById", async (id, { rejectWithValue }) => {
   try {
-    const res = await axios.get(`/tables/${id}`);
-    return res.data.data;
+    const res = await axiosGET(`/tables/${id}`);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages
@@ -27,8 +27,8 @@ export const fetchTableById = createAsyncThunk("tables/fetchTableById", async (i
 export const createTable = createAsyncThunk("tables/createTable", async (table, { rejectWithValue }) => {
   try {
     console.log(table)
-    const res = await axios.post("/tables", table);
-    return res.data.data;
+    const res = await axiosPOST("/tables", table);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages
@@ -38,8 +38,8 @@ export const createTable = createAsyncThunk("tables/createTable", async (table, 
 
 export const updateTable = createAsyncThunk("tables/updateTable", async ({ id, data }, { rejectWithValue }) => {
   try {
-    const res = await axios.put(`/tables/${id}`, data);
-    return res.data.data;
+    const res = await axiosPUT(`/tables/${id}`, data);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages
@@ -49,8 +49,8 @@ export const updateTable = createAsyncThunk("tables/updateTable", async ({ id, d
 
 export const deleteTable = createAsyncThunk("tables/deleteTable", async (id, { rejectWithValue }) => {
   try {
-    const res = await axios.delete(`/tables/${id}`);
-    return res.data.data;
+    const res = await axiosDELETE(`/tables/${id}`);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages

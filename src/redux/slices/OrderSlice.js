@@ -1,11 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import { axiosDELETE, axiosGET, axiosPOST, axiosPUT } from "../../services/axios.service";
 
 // Thunks for fetching, creating, updating, and deleting orders
 export const fetchOrders = createAsyncThunk("orders/fetchOrders", async (_, { rejectWithValue }) => {
   try {
-    const res = await axios.get("/orders");
-    return res.data.data;
+    const res = await axiosGET("/orders");
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message
@@ -15,8 +15,8 @@ export const fetchOrders = createAsyncThunk("orders/fetchOrders", async (_, { re
 
 export const fetchOrderById = createAsyncThunk("orders/fetchOrderById", async (id, { rejectWithValue }) => {
   try {
-    const res = await axios.get(`/orders/${id}`);
-    return res.data.data;
+    const res = await axiosGET(`/orders/${id}`);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message
@@ -26,8 +26,8 @@ export const fetchOrderById = createAsyncThunk("orders/fetchOrderById", async (i
 
 export const createOrder = createAsyncThunk("orders/createOrder", async (order, { rejectWithValue }) => {
   try {
-    const res = await axios.post("/orders", order);
-    return res.data.data;
+    const res = await axiosPOST("/orders", order);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages
@@ -37,8 +37,8 @@ export const createOrder = createAsyncThunk("orders/createOrder", async (order, 
 
 export const updateOrder = createAsyncThunk("orders/updateOrder", async ({ id, data }, { rejectWithValue }) => {
   try {
-    const res = await axios.put(`/orders/${id}`, data);
-    return res.data.data;
+    const res = await axiosPUT(`/orders/${id}`, data);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message || error?.response?.data?.messages
@@ -48,8 +48,8 @@ export const updateOrder = createAsyncThunk("orders/updateOrder", async ({ id, d
 
 export const deleteOrder = createAsyncThunk("orders/deleteOrder", async (id, { rejectWithValue }) => {
   try {
-    const res = await axios.delete(`/orders/${id}`);
-    return res.data.data;
+    const res = await axiosDELETE(`/orders/${id}`);
+    return res.data;
   } catch (error) {
     return rejectWithValue(
       error?.response?.data?.message

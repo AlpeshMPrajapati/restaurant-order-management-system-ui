@@ -9,24 +9,20 @@ import Layout from "./Layout";
 import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
-import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { currUser } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
 import Cart from "./pages/Cart/Cart";
-import AddProduct from "./pages/Admin/AddProduct/AddProduct";
+import AddProduct from "./pages/Admin/ProductForm/ProductForm";
 import ProductItems from "./pages/Admin/ProductItems/ProductItems";
 import AdminLayout from "./pages/Admin/Layout";
 import Dashboard from "./pages/Admin/Dashboard/Dashboard";
 import Orders from "./pages/Admin/Orders/Orders";
-import TableForm from "./pages/Admin/Tables/AddTable/AddTable";
+import TableForm from "./pages/Admin/Tables/AddTable/TableForm";
 import OrderEdit from "./pages/Admin/OrderEdit/OrderEdit";
 import TableList from "./pages/Admin/Tables/Table/TableList";
-
-axios.defaults.baseURL = "http://localhost:8000";
-axios.defaults.withCredentials = true;
 
 function App() {
   const dispatch = useDispatch();
@@ -35,7 +31,7 @@ function App() {
     dispatch(currUser());
   }, [dispatch]);
 
-  const isAdmin = auth.isLoggedIn && auth.user.userDetail.role_id === 2;
+  const isAdmin = auth.isLoggedIn && auth.user.userDetail?.role_id === 2;
 
   return (
     <div className="">

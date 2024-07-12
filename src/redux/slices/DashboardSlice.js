@@ -1,12 +1,12 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import { axiosGET } from "../../services/axios.service";
 
 export const fetchMonthWiseOrder = createAsyncThunk(
   "orders/fetchMonthWiseOrder",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axios.get("/dashboard/getMonthWiseData");
-      return res.data.data;
+      const res = await axiosGET("/dashboard/getMonthWiseData");
+      return res.data;
     } catch (error) {
       return rejectWithValue(error?.response?.data?.message);
     }
@@ -17,8 +17,8 @@ export const fetchTrendingItems = createAsyncThunk(
   "orders/fetchTrendingItems",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axios.get("/dashboard/getTrendingItem");
-      return res.data.data;
+      const res = await axiosGET("/dashboard/getTrendingItem");
+      return res.data;
     } catch (error) {
       return rejectWithValue(error?.response?.data?.message);
     }
@@ -29,8 +29,8 @@ export const fetchMonthWiseRevenue = createAsyncThunk(
   "orders/fetchMonthWiseRevenue",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axios.get("/dashboard/getMonthlyRevenue");
-      return res?.data?.data;
+      const res = await axiosGET("/dashboard/getMonthlyRevenue");
+      return res?.data;
     } catch (error) {
       return rejectWithValue(error?.response?.data?.message);
     }

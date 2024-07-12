@@ -18,6 +18,7 @@ import TextArea from "../../../components/common/TextArea/TextArea";
 import { useNavigate, useParams } from "react-router-dom";
 import { IoIosRemoveCircleOutline } from "react-icons/io";
 import toast from "react-hot-toast";
+import { axiosGET } from "../../../services/axios.service";
 
 const productSchema = z.object({
   name: z
@@ -121,9 +122,9 @@ const AddProduct = () => {
   useEffect(() => {
     const getCategories = async () => {
       try {
-        const res = await axios.get("/categories");
+        const res = await axiosGET("/categories");
         setCategories(
-          res.data.data.map((item) => ({ id: item.id, name: item.name }))
+          res.data.map((item) => ({ id: item.id, name: item.name }))
         );
       } catch (error) {
         console.log(error);

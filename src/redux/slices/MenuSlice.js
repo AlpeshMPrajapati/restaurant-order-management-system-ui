@@ -1,25 +1,25 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import { axiosDELETE, axiosGET, axiosPOST, axiosPUT } from "../../services/axios.service";
 
 export const getMenuItems = createAsyncThunk("menu/getMenuItems", async () => {
-  const res = await axios.get("/categories");
-  return res.data.data;
+  const res = await axiosGET("/categories");
+  return res.data;
 });
 export const getAllCategoryItems = createAsyncThunk("menu/getAllCategoryItems", async () => {
-  const res = await axios.get("/category-items");
-  return res.data.data;
+  const res = await axiosGET("/category-items");
+  return res.data;
 });
 
 export const getTopItems = createAsyncThunk("menu/getTopItems", async () => {
-  const res = await axios.get("/category-items/topItem");
-  return res.data.data;
+  const res = await axiosGET("/category-items/topItem");
+  return res.data;
 });
 
 export const getMenuItemById = createAsyncThunk(
   "menu/getMenuItemById",
   async (id) => {
-    const res = await axios.get(`/category-items/${id}`);
-    return res.data.data;
+    const res = await axiosGET(`/category-items/${id}`);
+    return res.data;
   }
 );
 
@@ -27,8 +27,8 @@ export const createMenuItem = createAsyncThunk(
   "menu/createMenuItem",
   async (menuItem, { rejectWithValue }) => {
     try {
-      const res = await axios.post("/categories", menuItem);
-      return res.data;
+      const res = await axiosPOST("/categories", menuItem);
+      return res;
     } catch (error) {
       return rejectWithValue(
         error?.response?.data?.message || error?.response?.data?.messages
@@ -42,7 +42,7 @@ export const createCategoryItem = createAsyncThunk(
   async (categoryItem, { rejectWithValue }) => {
     try {
       console.log(categoryItem)
-      const res = await axios.post("/category-items", categoryItem);
+      const res = await axiosPOST("/category-items", categoryItem);
       return res.data.data;
     } catch (error) {
       return rejectWithValue(
@@ -56,7 +56,7 @@ export const updateCategoryItem = createAsyncThunk(
   "menu/updateCategoryItem",
   async (categoryItem, { rejectWithValue }) => {
     try {
-      const res = await axios.put(
+      const res = await axiosPUT(
         `/category-items/${categoryItem.id}`,
         categoryItem.data
       );
@@ -73,7 +73,7 @@ export const updateMenuItem = createAsyncThunk(
   "menu/updateMenuItem",
   async (menuItem, { rejectWithValue }) => {
     try {
-      const res = await axios.put(`/categories/${menuItem.id}`, menuItem);
+      const res = await axiosPUT(`/categories/${menuItem.id}`, menuItem);
       return res.data.data;
     } catch (error) {
       return rejectWithValue(
@@ -86,7 +86,7 @@ export const updateMenuItem = createAsyncThunk(
 export const deleteMenuItem = createAsyncThunk(
   "menu/deleteMenuItem",
   async (id) => {
-    const res = await axios.delete(`/categories/${id}`);
+    const res = await axiosDELETE(`/categories/${id}`);
     return res.data;
   }
 );
@@ -94,7 +94,7 @@ export const deleteMenuItem = createAsyncThunk(
 export const deleteCategoryItem = createAsyncThunk(
   "menu/deleteCategoryItem",
   async (id) => {
-    const res = await axios.delete(`/category-items/${id}`);
+    const res = await axiosDELETE(`/category-items/${id}`);
     return res.data;
   }
 );

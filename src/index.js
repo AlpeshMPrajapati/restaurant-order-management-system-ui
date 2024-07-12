@@ -4,17 +4,23 @@ import "./index.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
-import { store,persistor } from "./redux/store";
+import { store } from "./redux/store";
 import { Toaster } from "react-hot-toast";
-import { PersistGate } from "redux-persist/integration/react";
+import { saveState } from "./services/localStorage.service";
+import { setupAxios } from "./services/axios.service";
+store.subscribe(() => {
+  saveState({
+    cart: store.getState().cart,
+    auth: store.getState().auth,
+  });
+});
 
+setupAxios(store);
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <App />
-      </PersistGate>
+      <App />
       <Toaster />
     </Provider>
   </React.StrictMode>

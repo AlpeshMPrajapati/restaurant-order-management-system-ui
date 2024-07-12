@@ -1,11 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import { axiosGET, axiosPOST } from "../../services/axios.service";
 
 export const signup = createAsyncThunk(
   "auth/signup",
   async (user, { rejectWithValue }) => {
     try {
-      const res = await axios.post("/register", user);
+      const res = await axiosPOST("/register", user);
       return res.data;
     } catch (error) {
       return rejectWithValue(
@@ -16,30 +16,26 @@ export const signup = createAsyncThunk(
 );
 
 export const currUser = createAsyncThunk("auth/currUser", async () => {
-  const res = await axios.get("/currUser");
-  return res.data.success;
+  const res = await axiosGET("/currUser");
+  return res.success;
 });
 
 export const getUserById = createAsyncThunk("auth/getUserById", async (id) => {
-  const res = await axios.get(`/user/${id}`);
-  return res.data.user;
+  const res = await axiosGET(`/user/${id}`);
+  return res.user;
 });
 
-export const logout = createAsyncThunk(
-  "users/logout",
-  async () => {
-    const res = await axios.get("/logout");
-    return res.data.success
-  }
-);
+export const logout = createAsyncThunk("users/logout", async () => {
+  const res = await axiosGET("/logout");
+  return res.success;
+});
 
 export const login = createAsyncThunk(
   "auth/login",
   async (data, { rejectWithValue }) => {
     try {
-      const res = await axios.post("/login", data);
-      console.log(res.data)
-      return res.data;
+      const res = await axiosPOST("/login", data);
+      return res;
     } catch (error) {
       return rejectWithValue(
         error?.response?.data?.message || error?.response?.data?.messages
@@ -55,7 +51,7 @@ const AuthSlice = createSlice({
     user: {},
     loading: false,
     error: false,
-    isLoggedIn:false
+    isLoggedIn: false,
   },
   reducers: {
     clearError: (state) => {
@@ -114,7 +110,7 @@ const AuthSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.isLoggedIn = true;
-        console.log(action.payload)
+        console.log(action.payload);
         state.user = action.payload.data;
       })
       .addCase(login.rejected, (state, action) => {
@@ -122,7 +118,7 @@ const AuthSlice = createSlice({
         state.error = action.payload;
       });
 
-      builder
+    builder
       .addCase(logout.pending, (state, action) => {
         state.error = false;
         state.loading = true;

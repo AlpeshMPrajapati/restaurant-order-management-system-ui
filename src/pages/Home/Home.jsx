@@ -99,7 +99,7 @@ const Home = () => {
           Top 4 Popular Dishes
         </h1>
         <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-3">
-          {menu.menuItems.length > 0 ? (
+          {menu.menuItems?.length > 0 ? (
             menu.menuItems
               .slice(0, 4)
               .map((item) => (
