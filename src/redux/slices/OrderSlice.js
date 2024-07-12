@@ -1,61 +1,75 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { axiosDELETE, axiosGET, axiosPOST, axiosPUT } from "../../services/axios.service";
+import {
+  axiosDELETE,
+  axiosGET,
+  axiosPOST,
+  axiosPUT,
+} from "../../services/axios.services";
 
 // Thunks for fetching, creating, updating, and deleting orders
-export const fetchOrders = createAsyncThunk("orders/fetchOrders", async (_, { rejectWithValue }) => {
-  try {
-    const res = await axiosGET("/orders");
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message
-    );
+export const fetchOrders = createAsyncThunk(
+  "orders/fetchOrders",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await axiosGET("/orders");
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.message);
+    }
   }
-});
+);
 
-export const fetchOrderById = createAsyncThunk("orders/fetchOrderById", async (id, { rejectWithValue }) => {
-  try {
-    const res = await axiosGET(`/orders/${id}`);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message
-    );
+export const fetchOrderById = createAsyncThunk(
+  "orders/fetchOrderById",
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await axiosGET(`/orders/${id}`);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.message);
+    }
   }
-});
+);
 
-export const createOrder = createAsyncThunk("orders/createOrder", async (order, { rejectWithValue }) => {
-  try {
-    const res = await axiosPOST("/orders", order);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const createOrder = createAsyncThunk(
+  "orders/createOrder",
+  async (order, { rejectWithValue }) => {
+    try {
+      const res = await axiosPOST("/orders", order);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
-export const updateOrder = createAsyncThunk("orders/updateOrder", async ({ id, data }, { rejectWithValue }) => {
-  try {
-    const res = await axiosPUT(`/orders/${id}`, data);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const updateOrder = createAsyncThunk(
+  "orders/updateOrder",
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const res = await axiosPUT(`/orders/${id}`, data);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
-export const deleteOrder = createAsyncThunk("orders/deleteOrder", async (id, { rejectWithValue }) => {
-  try {
-    const res = await axiosDELETE(`/orders/${id}`);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message
-    );
+export const deleteOrder = createAsyncThunk(
+  "orders/deleteOrder",
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await axiosDELETE(`/orders/${id}`);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.message);
+    }
   }
-});
+);
 
 // Initial state
 const initialState = {
@@ -118,7 +132,9 @@ const orderSlice = createSlice({
       })
       .addCase(updateOrder.fulfilled, (state, action) => {
         state.loading = false;
-        const index = state.orders.findIndex((order) => order.id === action.payload.id);
+        const index = state.orders.findIndex(
+          (order) => order.id === action.payload.id
+        );
         if (index !== -1) {
           state.orders[index] = action.payload;
         }
@@ -133,7 +149,9 @@ const orderSlice = createSlice({
       })
       .addCase(deleteOrder.fulfilled, (state, action) => {
         state.loading = false;
-        state.orders = state.orders.filter((order) => order.id !== action.meta.arg);
+        state.orders = state.orders.filter(
+          (order) => order.id !== action.meta.arg
+        );
       })
       .addCase(deleteOrder.rejected, (state, action) => {
         state.loading = false;

@@ -5,40 +5,14 @@ import axios from "axios";
 import Input from "../../components/common/Input/Input";
 import TextArea from "../../components/common/TextArea/TextArea";
 import Button from "../../components/common/Button/Button";
-import { IoIosRemoveCircleOutline } from "react-icons/io";
-import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, signup } from "../../redux/slices/AuthSlice";
 import { handleKeyPress } from "../../validation/number.validation";
 import toast from "react-hot-toast";
-// zod schema for the signup page
-const signupSchema = z
-  .object({
-    firstName: z.string().min(3),
-    lastName: z.string().min(3),
-    email: z.string().email({ message: "Email is required" }),
-    password: z.string().min(6, { message: "Password is required" }),
-    confirmPassword: z
-      .string()
-      .min(6, { message: "Confirm Password is required" }),
-    address: z.string().min(1, { message: "Address is required" }),
-    phoneNo: z.string().min(10, { message: "Phone number is required" }),
-    avatar: z
-      .instanceof(FileList)
-      .refine((file) => {
-        console.log(file);
-        return !file || file[0]?.size <= 1024 * 1024 * 3;
-      }, "File size must be less than 3MB")
-      .refine((file) => {
-        return ["image/png", "image/jpg", "image/jpeg"].includes(file[0]?.type);
-      }, "File must be a PNG, JPG or JPEG"),
-  })
-  .refine(
-    (data) => data.password === data.confirmPassword,
-    "Passwords do not match"
-  );
+import { signupSchema } from "../../validation/auth.validation";
+
 const Signup = () => {
   const {
     register,

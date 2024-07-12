@@ -20,7 +20,7 @@ import ProductItems from "./pages/Admin/ProductItems/ProductItems";
 import AdminLayout from "./pages/Admin/Layout";
 import Dashboard from "./pages/Admin/Dashboard/Dashboard";
 import Orders from "./pages/Admin/Orders/Orders";
-import TableForm from "./pages/Admin/Tables/AddTable/TableForm";
+import TableForm from "./pages/Admin/Tables/TableForm/TableForm";
 import OrderEdit from "./pages/Admin/OrderEdit/OrderEdit";
 import TableList from "./pages/Admin/Tables/Table/TableList";
 

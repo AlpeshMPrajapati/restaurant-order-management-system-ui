@@ -4,16 +4,11 @@ import Input from "../../components/common/Input/Input";
 import Button from "../../components/common/Button/Button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, login } from "../../redux/slices/AuthSlice";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
+import { loginSchema } from "../../validation/auth.validation";
 
 const Login = () => {
   const {

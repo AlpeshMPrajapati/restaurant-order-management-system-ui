@@ -3,43 +3,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Input from "../../../../components/common/Input/Input";
 import Button from "../../../../components/common/Button/Button";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
-import {
-  fetchTableById,
-  createTable,
-  updateTable,
-} from "../../../../redux/slices/TableSlice";
+import { createTable, updateTable } from "../../../../redux/slices/TableSlice";
 import toast from "react-hot-toast";
 import { handleKeyPress } from "../../../../validation/number.validation";
 import RadioButtons from "../../../../components/common/RadioButtons/RadioButtons";
-
-const tableSchema = z.object({
-  tableNo: z
-    .string({
-      required_error: "Table number is required",
-      message: "Table number is required",
-    })
-    .min(1, "Table number is required"),
-  capacity: z
-    .string({
-      required_error: "Capacity is required",
-      message: "Capacity is required",
-    })
-    .min(1, "Capacity must be at least 1")
-    .max(100, "Capacity must be at most 100"),
-    is_available: z.string({
-      required_error:"status is required",
-      message:"status is required"
-    }).optional()
-});
+import { createTableSchema } from "../../../../validation/Table.validation";
+import { getTableDetailsById } from "../../../../services/table.services";
 
 const TableForm = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const table = useSelector((state) => state.table);
 
   const {
     register,
@@ -48,15 +25,16 @@ const TableForm = () => {
     reset,
   } = useForm({
     mode: "all",
-    resolver: zodResolver(tableSchema),
-    defaultValues: {
-      tableNo: "",
-      capacity: "1",
-    },
+    resolver: zodResolver(createTableSchema(id ? true : false)),
   });
 
   const onSubmit = (data) => {
     if (id) {
+      data = {
+        ...data,
+        tableNo: Number(data.tableNo),
+        capacity: Number(data.capacity),
+      };
       dispatch(updateTable({ id, data })).then((res) => {
         if (res?.payload?.id) {
           toast.success("Table updated successfully");
@@ -66,7 +44,6 @@ const TableForm = () => {
     } else {
       dispatch(createTable({ ...data, capacity: Number(data.capacity) })).then(
         (res) => {
-          console.log(res);
           if (res?.payload?.id) {
             toast.success("Table created successfully");
             navigate("/tables");
@@ -75,23 +52,20 @@ const TableForm = () => {
       );
     }
   };
-  console.log(errors);
-  useEffect(() => {
-    if (id) {
-      dispatch(fetchTableById(id));
-    }
-  }, [id, dispatch]);
 
   useEffect(() => {
-    if (table.table) {
-      const val = table.table?.is_available.toString();
-      reset({
-        tableNo: table.table.table_no,
-        capacity: table.table.capacity,
-        is_available: val
+    if (id) {
+      getTableDetailsById(id).then((res) => {
+        const val = res.is_available.toString();
+        const data = {
+          tableNo: res.table_no,
+          capacity: res.capacity,
+          is_available: val,
+        };
+        reset(data);
       });
     }
-  }, [table.table, reset]);
+  }, [id]);
 
   return (
     <div className="container w-full max-w-[600px] mx-auto p-4">
@@ -133,7 +107,6 @@ const TableForm = () => {
             <RadioButtons
               label="Available"
               name="is_available"
-              value={table.table?.is_available.toString()}
               register={register("is_available")}
               radios={[
                 { label: "Yes", value: "true" },

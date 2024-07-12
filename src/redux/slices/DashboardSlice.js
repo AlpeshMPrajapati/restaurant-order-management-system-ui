@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { axiosGET } from "../../services/axios.service";
+import { axiosGET } from "../../services/axios.services";
 
 export const fetchMonthWiseOrder = createAsyncThunk(
   "orders/fetchMonthWiseOrder",

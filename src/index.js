@@ -6,8 +6,8 @@ import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
 import { store } from "./redux/store";
 import { Toaster } from "react-hot-toast";
-import { saveState } from "./services/localStorage.service";
-import { setupAxios } from "./services/axios.service";
+import { saveState } from "./services/localStorage.services";
+import { setupAxios } from "./services/axios.services";
 store.subscribe(() => {
   saveState({
     cart: store.getState().cart,

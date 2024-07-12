@@ -1,62 +1,82 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { axiosDELETE, axiosGET, axiosPOST, axiosPUT } from "../../services/axios.service";
+import {
+  axiosDELETE,
+  axiosGET,
+  axiosPOST,
+  axiosPUT,
+} from "../../services/axios.services";
 
 // Thunks for fetching, creating, updating, and deleting tables
-export const fetchTables = createAsyncThunk("tables/fetchTables", async (_, { rejectWithValue }) => {
-  try {
-    const res = await axiosGET("/tables");
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const fetchTables = createAsyncThunk(
+  "tables/fetchTables",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await axiosGET("/tables");
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
-export const fetchTableById = createAsyncThunk("tables/fetchTableById", async (id, { rejectWithValue }) => {
-  try {
-    const res = await axiosGET(`/tables/${id}`);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const fetchTableById = createAsyncThunk(
+  "tables/fetchTableById",
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await axiosGET(`/tables/${id}`);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
-export const createTable = createAsyncThunk("tables/createTable", async (table, { rejectWithValue }) => {
-  try {
-    console.log(table)
-    const res = await axiosPOST("/tables", table);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const createTable = createAsyncThunk(
+  "tables/createTable",
+  async (table, { rejectWithValue }) => {
+    try {
+      console.log(table);
+      const res = await axiosPOST("/tables", table);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
-export const updateTable = createAsyncThunk("tables/updateTable", async ({ id, data }, { rejectWithValue }) => {
-  try {
-    const res = await axiosPUT(`/tables/${id}`, data);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const updateTable = createAsyncThunk(
+  "tables/updateTable",
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const res = await axiosPUT(`/tables/${id}`, data);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
-export const deleteTable = createAsyncThunk("tables/deleteTable", async (id, { rejectWithValue }) => {
-  try {
-    const res = await axiosDELETE(`/tables/${id}`);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(
-      error?.response?.data?.message || error?.response?.data?.messages
-    );
+export const deleteTable = createAsyncThunk(
+  "tables/deleteTable",
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await axiosDELETE(`/tables/${id}`);
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.response?.data?.messages
+      );
+    }
   }
-});
+);
 
 // Initial state
 const initialState = {
@@ -119,7 +139,9 @@ const TableSlice = createSlice({
       })
       .addCase(updateTable.fulfilled, (state, action) => {
         state.loading = false;
-        const index = state.tables.findIndex((table) => table.id === action.payload.id);
+        const index = state.tables.findIndex(
+          (table) => table.id === action.payload.id
+        );
         if (index !== -1) {
           state.tables[index] = action.payload;
         }
@@ -134,7 +156,9 @@ const TableSlice = createSlice({
       })
       .addCase(deleteTable.fulfilled, (state, action) => {
         state.loading = false;
-        state.tables = state.tables.filter((table) => table.id !== action.meta.arg);
+        state.tables = state.tables.filter(
+          (table) => table.id !== action.meta.arg
+        );
       })
       .addCase(deleteTable.rejected, (state, action) => {
         state.loading = false;

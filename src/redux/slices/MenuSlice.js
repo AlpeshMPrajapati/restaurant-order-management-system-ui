@@ -1,14 +1,22 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { axiosDELETE, axiosGET, axiosPOST, axiosPUT } from "../../services/axios.service";
+import {
+  axiosDELETE,
+  axiosGET,
+  axiosPOST,
+  axiosPUT,
+} from "../../services/axios.services";
 
 export const getMenuItems = createAsyncThunk("menu/getMenuItems", async () => {
   const res = await axiosGET("/categories");
   return res.data;
 });
-export const getAllCategoryItems = createAsyncThunk("menu/getAllCategoryItems", async () => {
-  const res = await axiosGET("/category-items");
-  return res.data;
-});
+export const getAllCategoryItems = createAsyncThunk(
+  "menu/getAllCategoryItems",
+  async () => {
+    const res = await axiosGET("/category-items");
+    return res.data;
+  }
+);
 
 export const getTopItems = createAsyncThunk("menu/getTopItems", async () => {
   const res = await axiosGET("/category-items/topItem");
@@ -41,7 +49,7 @@ export const createCategoryItem = createAsyncThunk(
   "menu/createCategoryItem",
   async (categoryItem, { rejectWithValue }) => {
     try {
-      console.log(categoryItem)
+      console.log(categoryItem);
       const res = await axiosPOST("/category-items", categoryItem);
       return res.data.data;
     } catch (error) {
@@ -60,7 +68,7 @@ export const updateCategoryItem = createAsyncThunk(
         `/category-items/${categoryItem.id}`,
         categoryItem.data
       );
-      return res.data.data;
+      return res.data;
     } catch (error) {
       return rejectWithValue(
         error?.response?.data?.message || error?.response?.data?.messages

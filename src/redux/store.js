@@ -2,7 +2,7 @@ import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import CartSlice from "./slices/CartSlice";
 import AuthSlice from "./slices/AuthSlice";
 import MenuSlice from "./slices/MenuSlice";
-import { loadState } from "../services/localStorage.service";
+import { loadState } from "../services/localStorage.services";
 import OrderSlice from "./slices/OrderSlice";
 import TableSlice from "./slices/TableSlice";
 import DashboardSlice from "./slices/DashboardSlice";
