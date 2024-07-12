@@ -6,11 +6,9 @@ export const signup = createAsyncThunk(
   async (user, { rejectWithValue }) => {
     try {
       const res = await axiosPOST("/register", user);
-      return res.data;
+      return res;
     } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data?.messages
-      );
+      return rejectWithValue(error?.message || error?.messages);
     }
   }
 );
@@ -37,9 +35,7 @@ export const login = createAsyncThunk(
       const res = await axiosPOST("/login", data);
       return res;
     } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data?.messages
-      );
+      return rejectWithValue(error?.message || error?.messages);
     }
   }
 );
@@ -51,11 +47,13 @@ const AuthSlice = createSlice({
     user: {},
     loading: false,
     error: false,
+    errors: [],
     isLoggedIn: false,
   },
   reducers: {
     clearError: (state) => {
       state.error = false;
+      state.errors = [];
     },
   },
   extraReducers: (builder) => {
@@ -69,8 +67,11 @@ const AuthSlice = createSlice({
         state.users.push(action.payload);
       })
       .addCase(signup.rejected, (state, action) => {
-        console.log(action);
-        state.error = action.payload;
+        if (action.payload?.length && Array.isArray(action.payload)) {
+          state.errors = action.payload;
+        } else {
+          state.error = action.payload;
+        }
         state.loading = false;
       });
 
@@ -110,12 +111,16 @@ const AuthSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.isLoggedIn = true;
-        console.log(action.payload);
+
         state.user = action.payload.data;
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        if (action.payload?.length && Array.isArray(action.payload)) {
+          state.errors = action.payload;
+        } else {
+          state.error = action.payload;
+        }
       });
 
     builder

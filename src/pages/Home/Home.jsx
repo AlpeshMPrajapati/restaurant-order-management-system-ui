@@ -1,17 +1,18 @@
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { add, remove } from "../../redux/slices/CartSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
-import { getTopItems } from "../../redux/slices/MenuSlice";
+import { getTop4Items } from "../../services/home.services";
 
 const Home = () => {
   const cart = useSelector((state) => state.cart);
+  const [items, setItems] = useState([]);
   const menu = useSelector((state) => state.menu);
-  const cartItem = useMemo(() => cart,[cart]);
+  const cartItem = useMemo(() => cart, [cart]);
   const dispatch = useDispatch();
   const addToCart = useCallback(
     (item) => {
-      dispatch(add({...item,quantity:1}));
+      dispatch(add({ ...item, quantity: 1 }));
     },
     [dispatch]
   );
@@ -24,7 +25,11 @@ const Home = () => {
   );
 
   useEffect(() => {
-    dispatch(getTopItems());
+    getTop4Items().then((res) => {
+      if (res.success) {
+        setItems(res.data);
+      }
+    });
   }, []);
 
   return (
@@ -99,8 +104,8 @@ const Home = () => {
           Top 4 Popular Dishes
         </h1>
         <div className="popular-dishes flex flex-col items-center md:flex-row md:items-start justify-around sm:justify-center lg:justify-start flex-wrap pt-6 px-3 gap-3">
-          {menu.menuItems?.length > 0 ? (
-            menu.menuItems
+          {items?.length > 0 ? (
+            items
               .slice(0, 4)
               .map((item) => (
                 <MenuItem

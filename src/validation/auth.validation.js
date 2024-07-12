@@ -19,11 +19,9 @@ export const signupSchema = z
     avatar: z
       .instanceof(FileList)
       .refine((file) => {
-        console.log(file);
-        return !file 
+        return !!file.length 
       }, "File is required")
       .refine((file) => {
-        console.log(file);
         return  file[0]?.size <= 1024 * 1024 * 3;
       }, "File size must be less than 3MB")
       .refine((file) => {

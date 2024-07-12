@@ -21,7 +21,7 @@ import AdminLayout from "./pages/Admin/Layout";
 import Dashboard from "./pages/Admin/Dashboard/Dashboard";
 import Orders from "./pages/Admin/Orders/Orders";
 import TableForm from "./pages/Admin/Tables/TableForm/TableForm";
-import OrderEdit from "./pages/Admin/OrderEdit/OrderEdit";
+import OrderEdit from "./pages/Admin/OrderForm/OrderForm";
 import TableList from "./pages/Admin/Tables/Table/TableList";
 
 function App() {

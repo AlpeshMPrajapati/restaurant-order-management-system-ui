@@ -16,7 +16,7 @@ const AdminLayout = () => {
 
   return (
     <div className="app-container flex h-screen">
-      <div className="sidebar w-64 bg-gray-200 hidden lg:block">
+      <div className="sidebar w-64 bg-gray-200 lg:block">
         <SideBar routes={routes} />
       </div>
       <div className="main-content flex-1 p-4 overflow-y-auto">

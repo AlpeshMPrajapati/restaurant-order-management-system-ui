@@ -3,44 +3,36 @@ import { useDispatch, useSelector } from "react-redux";
 import { getMenuItems } from "../../redux/slices/MenuSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
 import { add, remove } from "../../redux/slices/CartSlice";
+import { getCategories } from "../../services/product.services";
 
 const Menu = () => {
-  const [category, setCategory] = useState([]);
+  const [categories, setCategories] = useState([]);
   const cart = useSelector((state) => state.cart);
   const menu = useSelector((state) => state.menu);
+  const [items, setItems] = useState([]);
   const [data, setData] = useState([]);
   const [filterCategory, setFilterCategory] = useState("All");
 
   const dispatch = useDispatch();
   const addToCart = (item) => {
-    const newItem = {...item};
+    const newItem = { ...item };
     newItem.url = item.assets[0].url;
     newItem.likeCount = item.likes.length;
     delete newItem.assets;
     delete newItem.likes;
-    dispatch(add({...newItem,quantity:1}));
+    dispatch(add({ ...newItem, quantity: 1 }));
   };
   const removeFromCart = (id) => {
     dispatch(remove(id));
   };
 
-  const categories = useMemo(() => {
-    return menu.menuItems.map((item) => item.name);
-  }, [menu.menuItems]);
-
-  useEffect(() => {
-    dispatch(getMenuItems());
-  }, []);
-
   function filterCategoryItems(categoryName) {
     if (categoryName === "All") {
-      const newArr = menu.menuItems?.flatMap(
-        (category) => category.category_items
-      );
+      const newArr = items?.flatMap((category) => category.category_items);
 
       setData(newArr);
     } else {
-      const newArr = menu.menuItems?.find(
+      const newArr = items?.find(
         (category) => category.name === categoryName
       )?.category_items;
 
@@ -49,12 +41,19 @@ const Menu = () => {
   }
 
   useEffect(() => {
-    setCategory(categories);
-  }, [menu.menuItems]);
+    getCategories().then((res) => {
+      const categories = res.data.map((item) => item.name);
+      setCategories(categories);
+      setItems(res.data);
+    });
+  }, []);
 
   useEffect(() => {
-    filterCategoryItems(filterCategory);
-  }, [menu.menuItems, filterCategory]);
+    if (items.length) {
+      filterCategoryItems(filterCategory);
+    }
+  }, [filterCategory,items.length]);
+
 
   return (
     <div>
@@ -72,7 +71,7 @@ const Menu = () => {
             All
           </button>
           {categories.length > 0 &&
-            category?.map((item, index) => (
+            categories?.map((item, index) => (
               <button
                 key={index}
                 className={`${

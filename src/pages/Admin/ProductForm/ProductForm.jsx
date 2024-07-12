@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import Input from "../../../components/common/Input/Input";
 import DropDown from "../../../components/common/DropDown/DropDown";
-import axios from "axios";
 import Button from "../../../components/common/Button/Button";
 import RadioButtons from "../../../components/common/RadioButtons/RadioButtons";
 import { useDispatch } from "react-redux";
@@ -101,12 +99,18 @@ const ProductForm = () => {
   };
 
   useEffect(() => {
+    getCategories().then((res) => {
+      setCategories(res);
+    });
+  }, []);
+
+  useEffect(() => {
     if (id) {
       getCategoryItemById(id).then(async (res) => {
         const categories = await getCategories();
-        setCategories(categories);
-        const menuData = Object.keys(res).reduce((acc, key) => {
-          acc[key] = res[key].toString();
+
+        const menuData = Object.keys(res.data).reduce((acc, key) => {
+          acc[key] = res.data[key].toString();
           return acc;
         }, {});
         menuData.categoryId = categories
@@ -118,10 +122,11 @@ const ProductForm = () => {
         reset(menuData);
       });
     }
+    // eslint-disable-next-line
   }, [id]);
 
   return (
-    <div className="container w-full max-w-[900px] mx-auto p-4">
+    <div className="container w-full mx-auto p-4">
       <h1 className="text-2xl text-center font-bold mb-4">
         {id ? "Edit Product" : "Add Product"}
       </h1>
@@ -149,7 +154,7 @@ const ProductForm = () => {
               id="categoryId"
               register={register("categoryId")}
               error={errors.categoryId?.message}
-              options={["Select Category", ...categories]}
+              options={[{ id: "", name: "Select Category" }, ...categories]}
             />
           </div>
         )}

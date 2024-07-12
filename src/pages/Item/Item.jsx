@@ -4,10 +4,12 @@ import { useParams } from "react-router-dom";
 import { getMenuItemById } from "../../redux/slices/MenuSlice";
 import { add, remove } from "../../redux/slices/CartSlice";
 import toast from "react-hot-toast";
+import { getCategoryItemById } from "../../services/product.services";
 const Item = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
-  const { menuItem: item } = useSelector((state) => state.menu);
+  const [item, setItem] = useState({});
+  // const { menuItem: item } = useSelector((state) => state.menu);
   const cart = useSelector((state) => state.cart);
   const [quantity, setQuantity] = useState(1);
 
@@ -32,7 +34,12 @@ const Item = () => {
   };
 
   useEffect(() => {
-    dispatch(getMenuItemById(id));
+    getCategoryItemById(id).then((res) => {
+      console.log(res)
+      if (res.success) {
+        setItem(res.data);
+      }
+    });
   }, [id]);
 
   return (

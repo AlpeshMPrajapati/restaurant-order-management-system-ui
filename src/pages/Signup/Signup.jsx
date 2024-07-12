@@ -1,17 +1,17 @@
 // Signup.js
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import Input from "../../components/common/Input/Input";
 import TextArea from "../../components/common/TextArea/TextArea";
 import Button from "../../components/common/Button/Button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDispatch, useSelector } from "react-redux";
-import { clearError, signup } from "../../redux/slices/AuthSlice";
 import { handleKeyPress } from "../../validation/number.validation";
 import toast from "react-hot-toast";
 import { signupSchema } from "../../validation/auth.validation";
+import { signup } from "../../services/auth.services";
+import { clearError } from "../../redux/slices/AuthSlice";
 
 const Signup = () => {
   const {
@@ -19,7 +19,6 @@ const Signup = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({ mode: "all", resolver: zodResolver(signupSchema) });
-  const auth = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -30,8 +29,8 @@ const Signup = () => {
       formData.append(key, data[key]);
     }
 
-    dispatch(signup(formData)).then((res) => {
-      if (res.payload.success) {
+    signup(formData).then((res) => {
+      if (res.success) {
         toast.success("Account Created Successfully");
         navigate("/");
       } else {
@@ -145,9 +144,6 @@ const Signup = () => {
               className="bg-blue-500 text-white hover:bg-blue-600 "
             />
           </div>
-          <p className="w-full mt-1 h-[5px] text-[#f51f07] text-center col-span-2">
-            {auth.error ? (!Array.isArray(auth.error) ? auth.error : "") : ""}
-          </p>
         </form>
       </div>
     </div>
