@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 const DropDown = (props) => {
   const { label, name, id, error, options, register, ...other } = props;
-  console.log(options);
+
   return (
     <>
       <label

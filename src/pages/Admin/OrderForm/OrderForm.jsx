@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
+import { AiOutlineDelete, AiOutlinePlus } from "react-icons/ai";
 import { orderSchema } from "../../../validation/order.validation";
 import DropDown from "../../../components/common/DropDown/DropDown";
 import Input from "../../../components/common/Input/Input";
@@ -8,63 +9,128 @@ import { useParams } from "react-router-dom";
 import { getOrderById } from "../../../services/order.services";
 import { getTypesByItemId } from "../../../services/types.service";
 import { getCategoryItems } from "../../../services/product.services";
+import { handleKeyPress } from "../../../validation/number.validation";
 
 const OrderForm = () => {
   const { id } = useParams();
-  const [order, setOrder] = useState({});
   const [categoryItems, setCategoryItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const {
     register,
     formState: { errors },
     control,
     handleSubmit,
+    setValue,
+    getValues,
+    watch,
+    
   } = useForm({
     mode: "all",
     resolver: zodResolver(orderSchema),
     defaultValues: {
-      status: order.status,
-      orderItems: order.orderItems || [],
+      status: "0",
+      orderItems: [],
     },
   });
+
   const { fields, append, remove, replace } = useFieldArray({
-    control: control,
+    control,
     name: "orderItems",
   });
 
   const addItem = () => {
-    append({ item_id: "", type_id: "", quantity: 0, price: 0, types: [] });
+    append({
+      item_id: "",
+      type_id: "",
+      quantity: 1,
+      price: 0,
+      initial_price: 0,
+      types: [],
+    });
   };
 
   useEffect(() => {
-    getCategoryItems().then((res) => {
-      const items = res.data.map((item) => ({
-        id: item.id,
-        name: item.name,
-      }));
-      setCategoryItems(items);
-    });
-    getOrderById(id).then(async (res) => {
-      if (res.success) {
-        const types = await Promise.all(
-          res.data.order_items.map(async (item) => {
-            const itemTypes = await getTypesByItemId(item.item_id);
-            return itemTypes.data;
-          })
-        );
-
-        const items = res.data.order_items.map((item, index) => ({
-          quantity: item.quantity,
+    const fetchData = async () => {
+      try {
+        const categoryItemsRes = await getCategoryItems();
+        const items = categoryItemsRes.data.map((item) => ({
+          id: item.id,
+          name: item.name,
           price: item.price,
-          item_id: item.item_id,
-          type_id: item.type_id,
-          types: types.find((type) => type.item_id === item.item_id).types,
         }));
-        const order = { status: res.data.status, orderItems: items };
-        replace(order.orderItems);
-        setOrder(order);
+        setCategoryItems(items);
+
+        const orderRes = await getOrderById(id);
+        if (orderRes.success) {
+          const typesPromises = orderRes.data.order_items.map(async (item) => {
+            const itemTypesRes = await getTypesByItemId(item.item_id);
+            return itemTypesRes.data;
+          });
+
+          const types = await Promise.all(typesPromises);
+          const items = orderRes.data.order_items.map((item) => ({
+            id: item.id,
+            quantity: item.quantity,
+            price: item.price * item.quantity,
+            item_id: item.item_id,
+            type_id: item.type_id,
+            initial_price:
+              categoryItems.find((catItem) => catItem.id === item.item_id)
+                ?.price || 0,
+            types:
+              types.find((type) => type.item_id === item.item_id)?.types || [],
+          }));
+
+          replace(items);
+          setValue("status", orderRes.data.status);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
-    });
-  }, [id, replace]);
+    };
+
+    fetchData();
+  }, [id, replace, setValue]);
+
+  const handleItemChange = async (index, itemId) => {
+    const updatedItems = getValues("orderItems");
+    if (!itemId) {
+      updatedItems[index] = {
+        ...updatedItems[index],
+        types: [],
+        type_id: "",
+        quantity: 0,
+        price: 0,
+        initial_price: 0,
+      };
+    } else {
+      const itemTypesRes = await getTypesByItemId(itemId);
+      const item = categoryItems.find(
+        (catItem) => catItem.id === Number(itemId)
+      );
+      const initialPrice = item ? item.price : 0;
+
+      updatedItems[index] = {
+        ...updatedItems[index],
+        types: itemTypesRes.data.types || [],
+        type_id: "",
+        quantity: 1,
+        initial_price: initialPrice,
+        price: initialPrice,
+      };
+    }
+
+    replace(updatedItems);
+  };
+
+  const watchItems = watch("orderItems");
+  const totalPrice = watchItems.reduce(
+    (acc, item) => acc + (item.price || 0),
+    0
+  );
 
   return (
     <div className="p-4 max-w-[990px] mx-auto">
@@ -73,7 +139,7 @@ const OrderForm = () => {
         onSubmit={handleSubmit((data) => console.log(data))}
         className="mt-4"
       >
-        <div className="mb-4 w-5/12 ">
+        <div className="mb-6 w-5/12">
           <DropDown
             label="Order Status"
             name="status"
@@ -87,86 +153,114 @@ const OrderForm = () => {
             error={errors.status?.message}
           />
         </div>
-        {
+        <div>
+          <p>Order Items</p>
           <div>
-            <p>Order Items</p>
-            <div>
-              {fields.map((item, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-1 gap-4 sm:grid-cols-5"
-                >
-                  {console.log(item)}
-                  <div className="mb-4">
-                    <DropDown
-                      label="Item"
-                      name={`orderItems.${index}.item_id`}
-                      id={`item_id`}
-                      options={[
-                        { id: "", name: "Select Item" },
-                        ...categoryItems,
-                      ]}
-                      register={register(`orderItems.${index}.item_id`)}
-                      error={errors.orderItems?.[index]?.item_id?.message}
-                    />
-                  </div>
-
-                  <div className="mb-4">
-                    <DropDown
-                      label="Type"
-                      name={`orderItems.${index}.type_id`}
-                      id={`items[${index}].type_id`}
-                      options={
-                        order.orderItems && [
-                          { id: "", name: "Select Type" },
-                          ...order.orderItems[index].types
-                            .map((type) => ({
-                              id: type.id,
-                              name: type.type,
-                            }))
-                            .flat(),
-                        ]
-                      }
-                      register={register(`orderItems.${index}.type_id`)}
-                      error={errors.orderItems?.[index]?.type_id?.message}
-                    />
-                  </div>
-
-                  <div className="mb-4">
-                    <Input
-                      label="Quantity"
-                      name={`orderItems.${index}.quantity`}
-                      id={`quantity`}
-                      type="text"
-                      register={register(`orderItems.${index}.quantity`)}
-                      error={errors.orderItems?.[index]?.quantity?.message}
-                      placeholder="Enter Quantity"
-                    />
-                  </div>
-
-                  <div className="mb-4">
-                    <Input
-                      label="Price"
-                      name={`orderItems.${index}.price`}
-                      id={`items[${index}].price`}
-                      type="text"
-                      readOnly
-                      register={register(`orderItems.${index}.price`)}
-                      error={errors.orderItems?.[index]?.price?.message}
-                      placeholder="Enter Price"
-                    />
-                  </div>
-
-                  <button onClick={() => remove(index)}>Delete</button>
+            {fields.map((item, index) => (
+              <div
+                key={item.id}
+                className="grid grid-cols-1 gap-4 sm:grid-cols-5 mb-6"
+              >
+                <div className="mb-6">
+                  <DropDown
+                    label="Item"
+                    name={`orderItems.${index}.item_id`}
+                    id={`item_id`}
+                    options={[
+                      { id: "", name: "Select Item" },
+                      ...categoryItems,
+                    ]}
+                    register={register(`orderItems.${index}.item_id`, {
+                      onChange: (e) => handleItemChange(index, e.target.value),
+                    })}
+                    error={errors.orderItems?.[index]?.item_id?.message}
+                  />
                 </div>
-              ))}
-            </div>
-            <div colSpan="5">
-              <button onClick={() => addItem()}>Add Item</button>
-            </div>
+
+                <div className="mb-6">
+                  <DropDown
+                    label="Type"
+                    name={`orderItems.${index}.type_id`}
+                    id={`items[${index}].type_id`}
+                    options={[
+                      { id: "", name: "Select Type" },
+                      ...(watchItems[index]?.types || []).map((type) => ({
+                        id: type.id,
+                        name: type.type,
+                      })),
+                    ]}
+                    register={register(`orderItems.${index}.type_id`)}
+                    error={errors.orderItems?.[index]?.type_id?.message}
+                  />
+                </div>
+
+                <div className="mb-6">
+                  <Input
+                    label="Quantity"
+                    name={`orderItems.${index}.quantity`}
+                    id={`quantity`}
+                    type="text"
+                    onKeyDown={handleKeyPress}
+                    register={register(`orderItems.${index}.quantity`, {
+                      onChange: (e) => {
+                        const quantity = parseInt(e.target.value, 10);
+                        const initialPrice = getValues(
+                          `orderItems.${index}.initial_price`
+                        );
+                        setValue(
+                          `orderItems.${index}.price`,
+                          initialPrice * quantity
+                        );
+                      },
+                    })}
+                    error={errors.orderItems?.[index]?.quantity?.message}
+                    placeholder="Enter Quantity"
+                  />
+                </div>
+
+                <div className="mb-6">
+                  <Input
+                    label="Price"
+                    name={`orderItems.${index}.price`}
+                    id={`items[${index}].price`}
+                    type="text"
+                    readOnly
+                    register={register(`orderItems.${index}.price`)}
+                    error={errors.orderItems?.[index]?.price?.message}
+                    placeholder="Enter Price"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => remove(index)}
+                  className="text-red-500"
+                >
+                  <AiOutlineDelete size={24} />
+                </button>
+              </div>
+            ))}
           </div>
-        }
-        <button type="submit">Submit</button>
+          <div>
+            <button
+              type="button"
+              onClick={addItem}
+              className="mt-4 px-4 py-2 bg-blue-500 text-white rounded flex items-center"
+            >
+              <AiOutlinePlus size={24} className="mr-2" />
+              Add Item
+            </button>
+          </div>
+        </div>
+        <div className="mt-4 font-bold text-xl">
+          Total Price: ₹{totalPrice.toFixed(2)}
+        </div>
+        <button
+          type="submit"
+          className="mt-4 px-4 py-2 bg-green-500 text-white rounded"
+        >
+          Submit
+        </button>
       </form>
     </div>
   );
