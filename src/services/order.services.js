@@ -1,4 +1,4 @@
-import { axiosGET, axiosPUT } from "./axios.services";
+import { axiosDELETE, axiosGET, axiosPUT } from "./axios.services";
 
 export const getOrderById = async (id) => {
   try {
@@ -35,3 +35,12 @@ export const updateOrder = async (orderId, orderDetails) => {
     return error.message;
   }
 };
+
+export const deleteOrder = async (orderId)=>{
+  try {
+    const res = await axiosDELETE(`/orders/${orderId}`);
+    return res;
+  } catch (error) {
+    return error.message
+  }
+}

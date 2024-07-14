@@ -6,6 +6,7 @@ import { loadState } from "../services/localStorage.services";
 import OrderSlice from "./slices/OrderSlice";
 import TableSlice from "./slices/TableSlice";
 import DashboardSlice from "./slices/DashboardSlice";
+import NotificationSlice from "./slices/NotificationSlice";
 
 const rootReducer = combineSlices({
   cart: CartSlice,
@@ -14,6 +15,7 @@ const rootReducer = combineSlices({
   order: OrderSlice,
   table: TableSlice,
   dashboard: DashboardSlice,
+  notification:NotificationSlice
 });
 
 const persistedState = loadState();

@@ -7,7 +7,7 @@ import CheckoutModal from "../../components/CheckoutModal/CheckoutModal";
 import { fetchTables } from "../../redux/slices/TableSlice";
 import { createOrder } from "../../redux/slices/OrderSlice";
 import toast from "react-hot-toast";
-
+import socket from '../../services/socket.services'
 const Cart = () => {
   const dispatch = useDispatch();
   const cart = useSelector((state) => state.cart);
@@ -56,6 +56,7 @@ const Cart = () => {
       console.log(res)
       if(res.payload){
         toast.success("Order Placed !")
+        socket.emit("send_notification_to_restaurant",res.payload.id)
         dispatch(clearCart())
         navigate("/")
       }

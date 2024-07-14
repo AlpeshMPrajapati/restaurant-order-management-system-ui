@@ -1,14 +1,45 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { getOrderDetails } from '../../services/order.services';
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { deleteOrder, getOrderDetails } from "../../services/order.services";
+import socket from "../../services/socket.services";
+import Button from "../../components/common/Button/Button";
+import toast from "react-hot-toast";
 
 const OrderDetails = () => {
   const { id: orderId } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [permission, setPermission] = useState(false);
+  const navigate = useNavigate();
+
+  const handleDelete = () => {
+    if (permission) {
+      const ans = window.confirm("Are you sure? You want to Delete");
+      if (ans) {
+        deleteOrder(orderId).then((res) => {
+          if(res.success){
+            toast.success("Order Deleted Successfully")
+            navigate(-1)
+          }
+        });
+      }
+    }
+  };
 
   useEffect(() => {
+    const checkEditPermission = () => {
+      socket.emit("check_permission", orderId);
+    };
+
+    checkEditPermission();
+
+    const intervalId = setInterval(checkEditPermission, 60000);
+
+    socket.on("permission", (data) => {
+      setPermission(data.allowed);
+    });
+
     const fetchOrderDetails = async () => {
       try {
         const res = await getOrderDetails(orderId);
@@ -23,7 +54,7 @@ const OrderDetails = () => {
           order_items: res.data.order_items.map((item) => ({
             id: item.id,
             quantity: item.quantity,
-            price: (item.quantity * item.price),
+            price: item.quantity * item.price,
             category_name: item.category_item.name,
             type: item.type.type,
           })),
@@ -38,10 +69,16 @@ const OrderDetails = () => {
     };
 
     fetchOrderDetails();
+
+    return () => {
+      clearInterval(intervalId);
+      socket.off("permission");
+    };
   }, [orderId]);
 
   if (loading) return <p className="text-center mt-8">Loading...</p>;
-  if (error) return <p className="text-red-500 text-center mt-8">Error: {error}</p>;
+  if (error)
+    return <p className="text-red-500 text-center mt-8">Error: {error}</p>;
 
   return (
     <div className="px-8 py-2 my-6 max-w-4xl mx-auto bg-white shadow-lg rounded-lg">
@@ -50,12 +87,26 @@ const OrderDetails = () => {
       <div className="mb-8 p-4 bg-gray-100 rounded-lg shadow-inner">
         <h3 className="text-xl font-semibold mb-4">Order Information</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <p><strong>Order ID:</strong> {order.id}</p>
-          <p><strong>Table NO:</strong> {order.table_no}</p>
-          <p><strong>Total:</strong> ₹{order.total}</p>
-          <p><strong>Start Time:</strong> {new Date(order.start_time).toLocaleString()}</p>
           <p>
-            <strong>Status:</strong> {order.status === 0 ? 'Pending' : order.status === 1 ? 'Completed' : 'Cancelled'}
+            <strong>Order ID:</strong> {order.id}
+          </p>
+          <p>
+            <strong>Table NO:</strong> {order.table_no}
+          </p>
+          <p>
+            <strong>Total:</strong> ₹{order.total}
+          </p>
+          <p>
+            <strong>Start Time:</strong>{" "}
+            {new Date(order.start_time).toLocaleString()}
+          </p>
+          <p>
+            <strong>Status:</strong>{" "}
+            {order.status === 0
+              ? "Pending"
+              : order.status === 1
+              ? "Completed"
+              : "Cancelled"}
           </p>
         </div>
       </div>
@@ -66,10 +117,18 @@ const OrderDetails = () => {
           <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-md">
             <thead className="bg-gray-200">
               <tr className="border-b">
-                <th className="px-6 py-3 text-left text-gray-700 font-semibold">Item</th>
-                <th className="px-6 py-3 text-left text-gray-700 font-semibold">Type</th>
-                <th className="px-6 py-3 text-left text-gray-700 font-semibold">Quantity</th>
-                <th className="px-6 py-3 text-left text-gray-700 font-semibold">Price</th>
+                <th className="px-6 py-3 text-left text-gray-700 font-semibold">
+                  Item
+                </th>
+                <th className="px-6 py-3 text-left text-gray-700 font-semibold">
+                  Type
+                </th>
+                <th className="px-6 py-3 text-left text-gray-700 font-semibold">
+                  Quantity
+                </th>
+                <th className="px-6 py-3 text-left text-gray-700 font-semibold">
+                  Price
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -78,12 +137,22 @@ const OrderDetails = () => {
                   <td className="px-6 py-4">{item.category_name}</td>
                   <td className="px-6 py-4">{item.type}</td>
                   <td className="px-6 py-4">{item.quantity}</td>
-                  <td className="px-6 py-4">₹{item.price.toFixed(2)}</td>
+                  <td className="px-6 py-4">₹{item.price?.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {permission === true && (
+          <div>
+            <Button
+              type="button"
+              value="Edit"
+              onClick={() => navigate(`/order/edit/${orderId}`)}
+            />
+            <Button type="button" value="Delete" onClick={handleDelete} />
+          </div>
+        )}
       </div>
     </div>
   );
