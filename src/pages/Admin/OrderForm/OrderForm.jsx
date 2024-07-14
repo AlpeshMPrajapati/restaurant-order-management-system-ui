@@ -5,16 +5,18 @@ import { AiOutlineDelete, AiOutlinePlus } from "react-icons/ai";
 import { orderSchema } from "../../../validation/order.validation";
 import DropDown from "../../../components/common/DropDown/DropDown";
 import Input from "../../../components/common/Input/Input";
-import { useParams } from "react-router-dom";
-import { getOrderById } from "../../../services/order.services";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { getOrderById, updateOrder } from "../../../services/order.services";
 import { getTypesByItemId } from "../../../services/types.service";
 import { getCategoryItems } from "../../../services/product.services";
 import { handleKeyPress } from "../../../validation/number.validation";
+import toast from "react-hot-toast";
 
 const OrderForm = () => {
   const { id } = useParams();
   const [categoryItems, setCategoryItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   const {
     register,
@@ -24,7 +26,6 @@ const OrderForm = () => {
     setValue,
     getValues,
     watch,
-    
   } = useForm({
     mode: "all",
     resolver: zodResolver(orderSchema),
@@ -58,6 +59,7 @@ const OrderForm = () => {
           id: item.id,
           name: item.name,
           price: item.price,
+          initial_price: item.price,
         }));
         setCategoryItems(items);
 
@@ -126,6 +128,15 @@ const OrderForm = () => {
     replace(updatedItems);
   };
 
+  const onSubmit = (data) => {
+    updateOrder(id, data)
+      .then((res) => {
+        toast.success("order updated successfully!");
+        navigate("/orders");
+      })
+      .catch((err) => toast.error(err.message));
+  };
+
   const watchItems = watch("orderItems");
   const totalPrice = watchItems.reduce(
     (acc, item) => acc + (item.price || 0),
@@ -135,10 +146,7 @@ const OrderForm = () => {
   return (
     <div className="p-4 max-w-[990px] mx-auto">
       <h2 className="text-2xl font-bold">Order Form</h2>
-      <form
-        onSubmit={handleSubmit((data) => console.log(data))}
-        className="mt-4"
-      >
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-4">
         <div className="mb-6 w-5/12">
           <DropDown
             label="Order Status"
@@ -203,10 +211,17 @@ const OrderForm = () => {
                     onKeyDown={handleKeyPress}
                     register={register(`orderItems.${index}.quantity`, {
                       onChange: (e) => {
-                        const quantity = parseInt(e.target.value, 10);
-                        const initialPrice = getValues(
-                          `orderItems.${index}.initial_price`
+                        console.log(e.target.value);
+                        const quantity = parseInt(
+                          Number(e.target.value) || 0,
+                          10
                         );
+                        const itemId = getValues(`orderItems.${index}.item_id`);
+                    
+                        const initialPrice = categoryItems.find(
+                          (catItem) => catItem.id === Number(itemId)
+                        ).price;
+
                         setValue(
                           `orderItems.${index}.price`,
                           initialPrice * quantity

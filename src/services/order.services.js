@@ -1,4 +1,4 @@
-import { axiosGET } from "./axios.services";
+import { axiosGET, axiosPUT } from "./axios.services";
 
 export const getOrderById = async (id) => {
   try {
@@ -26,3 +26,12 @@ export const getOrderDetails  = async (orderId)=>{
     return error.message
   }
 }
+
+export const updateOrder = async (orderId, orderDetails) => {
+  try {
+    const res = await axiosPUT(`/orders/${orderId}`, orderDetails);
+    return res;
+  } catch (error) {
+    return error.message;
+  }
+};
