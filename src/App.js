@@ -23,6 +23,8 @@ import Orders from "./pages/Admin/Orders/Orders";
 import TableForm from "./pages/Admin/Tables/TableForm/TableForm";
 import OrderEdit from "./pages/Admin/OrderForm/OrderForm";
 import TableList from "./pages/Admin/Tables/Table/TableList";
+import UserOrders from "./pages/UserOrders/UserOrders";
+import OrderDetails from "./pages/OrderDetails/OrderDetails";
 
 function App() {
   const dispatch = useDispatch();
@@ -66,6 +68,8 @@ function App() {
               <Route path="/home" element={<h1>Profile</h1>} />
               <Route path="/login" element={<Navigate to="/" />} />
               <Route path="/signup" element={<Navigate to="/" />} />
+              <Route path="/orders" element={<UserOrders />} />
+              <Route path="/order/view/:id" element={<OrderDetails />} />
             </Route>
           </Route>
           <Route path="*" element={<p>404 error</p>} />

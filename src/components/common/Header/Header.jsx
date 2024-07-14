@@ -38,9 +38,11 @@ const Header = () => {
           <li>
             <Link to="/cart">cart</Link>
           </li>
-          <li>
-            <Link to="/">Contact</Link>
-          </li>
+          {!isAdmin && (
+            <li>
+              <Link to="/orders">Order History</Link>
+            </li>
+          )}
         </ul>
       </nav>
 
