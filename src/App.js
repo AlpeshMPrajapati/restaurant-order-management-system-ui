@@ -25,12 +25,23 @@ import OrderEdit from "./pages/Admin/OrderForm/OrderForm";
 import TableList from "./pages/Admin/Tables/Table/TableList";
 import UserOrders from "./pages/UserOrders/UserOrders";
 import OrderDetails from "./pages/OrderDetails/OrderDetails";
+import socket from "./services/socket.services";
+import NotFound from './components/common/NotFound/NotFound'
 
 function App() {
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
   useEffect(() => {
+    socket.connect();
+    socket.on("message",(msg)=>{
+      console.log(msg)
+    })
     dispatch(currUser());
+
+    return ()=>{
+      socket.off("message")
+      socket.disconnect();
+    }
   }, [dispatch]);
 
   const isAdmin = auth.isLoggedIn && auth.user.userDetail?.role_id === 2;
@@ -44,7 +55,6 @@ function App() {
               <Route path="/admin/dashboard" element={<Dashboard />} />
               <Route path="/products" element={<ProductItems />} />
               <Route path="/orders" element={<Orders />} />
-              <Route path="/order/edit/:id" element={<OrderEdit />} />
               <Route path="/product/add" element={<AddProduct />} />
               <Route path="/table/add" element={<TableForm />} />
               <Route path="/table/edit/:id" element={<TableForm />} />
@@ -55,6 +65,7 @@ function App() {
           <Route path="/" element={<Layout />}>
             <Route path="" element={<Home />} />
             <Route path="/menu" element={<Menu />} />
+            <Route path="/order/edit/:id" element={<OrderEdit />} />
             <Route path="/menu/:id" element={<Item />} />
             <Route path="/cart" element={<Cart />} />
 
@@ -72,7 +83,7 @@ function App() {
               <Route path="/order/view/:id" element={<OrderDetails />} />
             </Route>
           </Route>
-          <Route path="*" element={<p>404 error</p>} />
+          <Route path="*" element={<NotFound/>} />
         </Routes>
       </Router>
     </div>

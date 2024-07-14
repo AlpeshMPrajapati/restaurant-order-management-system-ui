@@ -8,6 +8,7 @@ import { store } from "./redux/store";
 import { Toaster } from "react-hot-toast";
 import { saveState } from "./services/localStorage.services";
 import { setupAxios } from "./services/axios.services";
+import Notification from "./components/common/Notification/Notification";
 store.subscribe(() => {
   saveState({
     cart: store.getState().cart,
@@ -21,6 +22,7 @@ root.render(
   <React.StrictMode>
     <Provider store={store}>
       <App />
+      <Notification/>
       <Toaster />
     </Provider>
   </React.StrictMode>

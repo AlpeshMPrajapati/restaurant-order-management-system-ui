@@ -5,19 +5,20 @@ import { AiOutlineDelete, AiOutlinePlus } from "react-icons/ai";
 import { orderSchema } from "../../../validation/order.validation";
 import DropDown from "../../../components/common/DropDown/DropDown";
 import Input from "../../../components/common/Input/Input";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import {  useNavigate, useParams } from "react-router-dom";
 import { getOrderById, updateOrder } from "../../../services/order.services";
 import { getTypesByItemId } from "../../../services/types.service";
 import { getCategoryItems } from "../../../services/product.services";
 import { handleKeyPress } from "../../../validation/number.validation";
 import toast from "react-hot-toast";
-
+import socket from "../../../services/socket.services";
+import NotFound from '../../../components/common/NotFound/NotFound'
 const OrderForm = () => {
   const { id } = useParams();
   const [categoryItems, setCategoryItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-
+  const [permission,setPermission] = useState(false);
   const {
     register,
     formState: { errors },
@@ -74,7 +75,7 @@ const OrderForm = () => {
           const items = orderRes.data.order_items.map((item) => ({
             id: item.id,
             quantity: item.quantity,
-            price: item.price * item.quantity,
+            price: item.price,
             item_id: item.item_id,
             type_id: item.type_id,
             initial_price:
@@ -96,6 +97,25 @@ const OrderForm = () => {
 
     fetchData();
   }, [id, replace, setValue]);
+
+  useEffect(()=>{
+    const checkEditPermission = () => {
+      socket.emit("check_permission", id);
+    };
+
+    checkEditPermission();
+
+    const intervalId = setInterval(checkEditPermission, 60000);
+
+    socket.on("permission", (data) => {
+      setPermission(data.allowed)
+    });
+
+    return ()=>{
+      clearInterval(intervalId)
+      socket.off("permission")
+    }
+  },[])
 
   const handleItemChange = async (index, itemId) => {
     const updatedItems = getValues("orderItems");
@@ -143,6 +163,9 @@ const OrderForm = () => {
     0
   );
 
+  if(!permission){
+    return <NotFound/>
+  }
   return (
     <div className="p-4 max-w-[990px] mx-auto">
       <h2 className="text-2xl font-bold">Order Form</h2>
