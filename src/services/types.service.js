@@ -8,3 +8,12 @@ export const getTypesByItemId = async (id) => {
     return error.message;
   }
 };
+
+export const getTypes = async () => {
+  try {
+    const res = await axiosGET("/types/all");
+    return res;
+  } catch (error) {
+    return error.message;
+  }
+};

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Input from "../../../components/common/Input/Input";
 import DropDown from "../../../components/common/DropDown/DropDown";
@@ -18,6 +18,8 @@ import toast from "react-hot-toast";
 import { axiosGET } from "../../../services/axios.services";
 import { createProductSchema } from "../../../validation/product.validation";
 import { getCategoryItemById } from "../../../services/product.services";
+import Select from "react-select";
+import { getTypes } from "../../../services/types.service";
 
 const ProductForm = () => {
   const [formData, setFormData] = useState([]);
@@ -25,25 +27,33 @@ const ProductForm = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const navigate = useNavigate();
-
+  const [options, setOptions] = useState([]);
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    control,
+    watch,
   } = useForm({
     mode: "all",
     resolver: zodResolver(createProductSchema(id ? true : false)),
   });
 
   const onSubmit = (data) => {
+    console.log(data);
     const newFormData = new FormData();
     if (id) {
       if (data && data.productImage && data.productImage[0]) {
         newFormData.append("id", id);
         data.productImage = data.productImage[0];
         for (const key in data) {
-          newFormData.append(key, data[key]);
+          console.log(data[key]);
+          if (Array.isArray(data[key])) {
+            newFormData.append(key, JSON.stringify(data[key]));
+          } else {
+            newFormData.append(key, data[key]);
+          }
         }
         dispatch(updateCategoryItem({ id: id, data: newFormData })).then(
           (res) => {
@@ -57,6 +67,7 @@ const ProductForm = () => {
       } else {
         data.id = id;
         data.url = formData.url;
+        data.types = JSON.stringify(data.types);
         dispatch(updateCategoryItem({ id, data })).then((res) => {
           if (res?.payload && res?.payload?.id) {
             toast.success("Item updated successfully");
@@ -67,7 +78,11 @@ const ProductForm = () => {
     } else {
       data.productImage = data.productImage[0];
       for (const key in data) {
-        newFormData.append(key, data[key]);
+        if (Array.isArray(data[key])) {
+          newFormData.append(key, JSON.stringify(data[key]));
+        } else {
+          newFormData.append(key, data[key]);
+        }
       }
       console.log(newFormData);
       dispatch(createCategoryItem(newFormData)).then((res) => {
@@ -102,6 +117,15 @@ const ProductForm = () => {
     getCategories().then((res) => {
       setCategories(res);
     });
+    getTypes().then((res) => {
+      if (res.success) {
+        const types = res.data.map((type) => ({
+          label: type.type,
+          value: type.id,
+        }));
+        setOptions(types);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -110,7 +134,14 @@ const ProductForm = () => {
         const categories = await getCategories();
 
         const menuData = Object.keys(res.data).reduce((acc, key) => {
-          acc[key] = res.data[key].toString();
+          if (Array.isArray(res.data[key])) {
+            acc[key] = res.data[key].map((item) => ({
+              label: item.type,
+              value: item.id,
+            }));
+          } else {
+            acc[key] = res.data[key].toString();
+          }
           return acc;
         }, {});
         menuData.categoryId = categories
@@ -124,7 +155,7 @@ const ProductForm = () => {
     }
     // eslint-disable-next-line
   }, [id]);
-
+  console.log(errors);
   return (
     <div className="container w-full mx-auto p-4">
       <h1 className="text-2xl text-center font-bold mb-4">
@@ -198,10 +229,37 @@ const ProductForm = () => {
               name="productImage"
               id="image"
               type="file"
+              accept="image/*"
               register={register("productImage")}
               error={errors.productImage?.message}
             />
           )}
+        </div>
+
+        <div className="mb-4">
+          <div className="mb-2">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              Types
+            </label>
+          </div>
+          <Controller
+            control={control}
+            name="types"
+            render={({ field: { onChange, onBlur, value, name, ref } }) => (
+              <Select
+                options={options}
+                onChange={onChange}
+                isMulti={true}
+                onBlur={onBlur}
+                value={value}
+                name={name}
+                ref={ref}
+              />
+            )}
+          />
+          <p className="flex mt-1 h-[5px] text-[#f51f07] text-sm">
+            {errors.types?.message && "*" + errors.types?.message}
+          </p>
         </div>
 
         <div className="mb-4">

@@ -4,6 +4,7 @@ import { getMenuItems } from "../../redux/slices/MenuSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
 import { add, remove } from "../../redux/slices/CartSlice";
 import { getCategories } from "../../services/product.services";
+import toast from "react-hot-toast";
 
 const Menu = () => {
   const [categories, setCategories] = useState([]);
@@ -21,9 +22,11 @@ const Menu = () => {
     delete newItem.assets;
     delete newItem.likes;
     dispatch(add({ ...newItem, quantity: 1 }));
+    toast.success("Item added to cart");
   };
   const removeFromCart = (id) => {
     dispatch(remove(id));
+    toast.error("Item removed from cart")
   };
 
   function filterCategoryItems(categoryName) {
@@ -52,8 +55,7 @@ const Menu = () => {
     if (items.length) {
       filterCategoryItems(filterCategory);
     }
-  }, [filterCategory,items.length]);
-
+  }, [filterCategory, items.length]);
 
   return (
     <div>
@@ -93,8 +95,8 @@ const Menu = () => {
                   key={item?.id}
                   img={item?.assets[0]?.url}
                   name={item?.name}
-                  likeCount={item?.likes?.length}
                   id={item?.id}
+                  price={item?.price}
                   addToCart={() => addToCart(item)}
                   removeFromCart={() => removeFromCart(item.id)}
                   cart={cart}

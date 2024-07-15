@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-
 // Function to create a new product schema with optional productImage field
 export function createProductSchema(isEditing) {
   return z.object({
@@ -27,6 +26,9 @@ export function createProductSchema(isEditing) {
       required_error: "isAvailable is Required",
       message: "isAvailable is Required",
     }),
+    types: z
+      .array(z.object({ label: z.string(), value: z.number() }))
+      .min(1, "select at least one"),
     productImage: isEditing
       ? z
           .instanceof(FileList)
@@ -42,11 +44,6 @@ export function createProductSchema(isEditing) {
       : z
           .instanceof(FileList)
           .refine((file) => {
-            console.log(file);
-            return !file;
-          }, "File is required")
-          .refine((file) => {
-            console.log(file);
             return file[0]?.size <= 1024 * 1024 * 3;
           }, "File size must be less than 3MB")
           .refine((file) => {

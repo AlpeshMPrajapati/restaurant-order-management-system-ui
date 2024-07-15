@@ -43,6 +43,7 @@ const OrderDetails = () => {
     const fetchOrderDetails = async () => {
       try {
         const res = await getOrderDetails(orderId);
+        console.log(res.data)
         const order = {
           id: res.data.id,
           table_no: res.data.table.table_no,

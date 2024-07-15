@@ -31,11 +31,12 @@ const TableForm = () => {
   const onSubmit = (data) => {
     if (id) {
       data = {
-        ...data,
         tableNo: Number(data.tableNo),
         capacity: Number(data.capacity),
+        isAvailable: data.is_available === "true",
       };
       dispatch(updateTable({ id, data })).then((res) => {
+        console.log(res);
         if (res?.payload?.id) {
           toast.success("Table updated successfully");
           navigate("/tables");
@@ -58,15 +59,15 @@ const TableForm = () => {
       getTableDetailsById(id).then((res) => {
         const val = res.is_available.toString();
         const data = {
-          tableNo: res.table_no,
-          capacity: res.capacity,
+          tableNo: res.table_no.toString(),
+          capacity: res.capacity.toString(),
           is_available: val,
         };
         reset(data);
       });
     }
-  }, [id]);
-
+  }, [id, reset]);
+  console.log(errors);
   return (
     <div className="container w-full max-w-[600px] mx-auto p-4">
       <h1 className="text-2xl text-center font-bold mb-4">

@@ -11,10 +11,11 @@ export const CartSlice = createSlice({
       return state.filter((item) => item.id !== action.payload);
     },
     updateCart: (state, action) => {
-      const { itemId, quantity } = action.payload;
+      const { itemId, quantity, type_id } = action.payload;
       const item = state.find((item) => item.id === itemId);
       if (item) {
         item.quantity = quantity;
+        item.type_id = type_id;
       }
     },
     clearCart: (state, action) => {
