@@ -1,20 +1,35 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { removeNotification,addNotification } from "../../../redux/slices/NotificationSlice";
+import {
+  removeNotification,
+  addNotification,
+} from "../../../redux/slices/NotificationSlice";
 import socket from "../../../services/socket.services";
+import { jwtDecode } from "jwt-decode";
 
 const Notification = () => {
   const notification = useSelector((state) => state.notification);
   const dispatch = useDispatch();
-  const auth = useSelector((state)=>state.auth);
+  const auth = useSelector((state) => state.auth);
+  const [isNotification, setIsNotification] = useState(false);
+  const token = localStorage.getItem("token") || auth?.user?.token || "";
+  let decoded;
+  if (token) {
+    decoded = jwtDecode(token);
+  }
+
+  if (decoded?.roleId) {
+    socket.on(`notification-${decoded.roleId}`, (notification) => {
+      console.log(notification);
+      setIsNotification(notification);
+    });
+  }
 
   useEffect(() => {
-    socket.on(`notification-${auth.user.userDetail.role_id}`, (notification) => {
-      console.log(notification)
-      dispatch(addNotification(notification));
-    });
-
-  }, [dispatch]);
+    if (isNotification) {
+      dispatch(addNotification(isNotification));
+    }
+  }, [dispatch, isNotification, decoded.roleId]);
 
   return (
     <div className="fixed bottom-0 right-0 m-4 space-y-4">

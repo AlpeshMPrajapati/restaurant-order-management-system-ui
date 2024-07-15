@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getMenuItemById } from "../../redux/slices/MenuSlice";
@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { getCategoryItemById } from "../../services/product.services";
 const Item = () => {
   const { id } = useParams();
+  const typeRef = useRef(null);
   const dispatch = useDispatch();
   const [item, setItem] = useState({});
   // const { menuItem: item } = useSelector((state) => state.menu);
@@ -24,7 +25,14 @@ const Item = () => {
   };
 
   const addToCart = (item, quantity) => {
-    dispatch(add({ ...item, quantity }));
+    dispatch(
+      add({
+        ...item,
+        quantity,
+        type_id: typeRef?.current?.value || null,
+        types: item.types,
+      })
+    );
     toast.success("Item added");
   };
 
@@ -35,7 +43,7 @@ const Item = () => {
 
   useEffect(() => {
     getCategoryItemById(id).then((res) => {
-      console.log(res)
+      console.log(res);
       if (res.success) {
         setItem(res.data);
       }
@@ -60,9 +68,20 @@ const Item = () => {
         <p className="text-gray-600 mb-2">
           Category: <span className="font-semibold">{item.category_name}</span>
         </p>
-        <p className="text-gray-600 mb-6">
-          Likes: <span className="font-semibold">{item.likeCount}</span>
-        </p>
+        <div className="text-gray-600 mb-2">
+          type:
+          {item.types?.length > 0 ? (
+            <select name="type" id="type" className="px-2 py-1" ref={typeRef}>
+              {item.types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.type}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span>None</span>
+          )}
+        </div>
         <div className="flex items-center mb-6">
           <button
             className="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-l"

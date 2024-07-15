@@ -10,7 +10,7 @@ import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import { useDispatch, useSelector } from "react-redux";
-import { currUser } from "./redux/slices/AuthSlice";
+import { currUser, setLoggedIn } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
@@ -26,25 +26,37 @@ import TableList from "./pages/Admin/Tables/Table/TableList";
 import UserOrders from "./pages/UserOrders/UserOrders";
 import OrderDetails from "./pages/OrderDetails/OrderDetails";
 import socket from "./services/socket.services";
-import NotFound from './components/common/NotFound/NotFound'
+import NotFound from "./components/common/NotFound/NotFound";
+import { jwtDecode } from "jwt-decode";
 
 function App() {
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
-  useEffect(() => {
-    socket.connect();
-    socket.on("message",(msg)=>{
-      console.log(msg)
-    })
-    dispatch(currUser());
+  const token = localStorage.getItem("token") || auth?.user?.token || "";
+  let decoded;
+  if (token) {
+    decoded = jwtDecode(token);
+  }
 
-    return ()=>{
-      socket.off("message")
-      socket.disconnect();
+  useEffect(() => {
+    if (token && decoded.id) {
+      dispatch(setLoggedIn());
     }
+
+    socket.connect();
+    socket.on("message", (msg) => {
+      console.log(msg);
+    });
+
+    return () => {
+      socket.off("message");
+      socket.disconnect();
+    };
   }, [dispatch]);
 
-  const isAdmin = auth.isLoggedIn && auth.user.userDetail?.role_id === 2;
+  const isAdmin =
+    (auth.isLoggedIn && auth.user.userDetail?.role_id === 2) ||
+    (token && decoded?.roleId === 2);
 
   return (
     <div className="">
@@ -83,7 +95,7 @@ function App() {
               <Route path="/order/view/:id" element={<OrderDetails />} />
             </Route>
           </Route>
-          <Route path="*" element={<NotFound/>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
     </div>

@@ -3,17 +3,24 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../../redux/slices/AuthSlice";
+import { jwtDecode } from "jwt-decode";
 
 const Header = () => {
   const auth = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const token = localStorage?.getItem("token") || auth?.user?.token || "";
+  let decoded;
+  if (token) {
+    decoded = jwtDecode(token);
+  }
 
   const handleLogout = () => {
     dispatch(logout()).then((res) => {
       console.log(res);
       if (res.payload) {
         toast.success("logout successfully");
+        localStorage.removeItem("token");
         navigate("/login");
       } else {
         toast.error("something went wrong");
@@ -21,7 +28,9 @@ const Header = () => {
     });
   };
 
-  const isAdmin = auth.isLoggedIn && auth.user.userDetail?.role_id === 2;
+  const isAdmin =
+    (auth.isLoggedIn && auth.user.userDetail?.role_id === 2) ||
+    (token && decoded?.roleId === 2);
 
   return (
     <div className="flex justify-between items-center w-full p-4 shadow-md">
@@ -38,7 +47,7 @@ const Header = () => {
           <li>
             <Link to="/cart">cart</Link>
           </li>
-          {!isAdmin && (
+          {auth.isLoggedIn && !isAdmin && (
             <li>
               <Link to="/orders">Order History</Link>
             </li>
