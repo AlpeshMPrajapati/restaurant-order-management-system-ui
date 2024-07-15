@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getMenuItems } from "../../redux/slices/MenuSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
 import { add, remove } from "../../redux/slices/CartSlice";
 import { getCategories } from "../../services/product.services";
@@ -9,7 +8,6 @@ import toast from "react-hot-toast";
 const Menu = () => {
   const [categories, setCategories] = useState([]);
   const cart = useSelector((state) => state.cart);
-  const menu = useSelector((state) => state.menu);
   const [items, setItems] = useState([]);
   const [data, setData] = useState([]);
   const [filterCategory, setFilterCategory] = useState("All");

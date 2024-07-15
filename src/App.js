@@ -28,6 +28,8 @@ import OrderDetails from "./pages/OrderDetails/OrderDetails";
 import socket from "./services/socket.services";
 import NotFound from "./components/common/NotFound/NotFound";
 import { jwtDecode } from "jwt-decode";
+import Types from "./pages/Admin/Types/Types/Types";
+import TypeForm from "./pages/Admin/Types/TypeForm/TypeForm";
 
 function App() {
   const dispatch = useDispatch();
@@ -71,6 +73,9 @@ function App() {
               <Route path="/table/add" element={<TableForm />} />
               <Route path="/table/edit/:id" element={<TableForm />} />
               <Route path="/tables" element={<TableList />} />
+              <Route path="/types" element={<Types />} />
+              <Route path="/types/add" element={<TypeForm />} />
+              <Route path="/type/edit/:id" element={<TypeForm />} />
               <Route path="/product/edit/:id" element={<AddProduct />} />
             </Route>
           )}

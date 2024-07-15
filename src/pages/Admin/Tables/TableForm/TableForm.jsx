@@ -67,7 +67,7 @@ const TableForm = () => {
       });
     }
   }, [id, reset]);
-  console.log(errors);
+
   return (
     <div className="container w-full max-w-[600px] mx-auto p-4">
       <h1 className="text-2xl text-center font-bold mb-4">

@@ -7,6 +7,7 @@ import OrderSlice from "./slices/OrderSlice";
 import TableSlice from "./slices/TableSlice";
 import DashboardSlice from "./slices/DashboardSlice";
 import NotificationSlice from "./slices/NotificationSlice";
+import TypeSlice from "./slices/TypeSlice";
 
 const rootReducer = combineSlices({
   cart: CartSlice,
@@ -15,7 +16,8 @@ const rootReducer = combineSlices({
   order: OrderSlice,
   table: TableSlice,
   dashboard: DashboardSlice,
-  notification:NotificationSlice
+  notification:NotificationSlice,
+  type:TypeSlice
 });
 
 const persistedState = loadState();

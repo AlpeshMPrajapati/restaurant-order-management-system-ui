@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { add, remove } from "../../redux/slices/CartSlice";
 import MenuItem from "../../components/MenuItem/MenuItem";
 import { getTop4Items } from "../../services/home.services";
+import { Link } from "react-router-dom";
 
 const Home = () => {
   const cart = useSelector((state) => state.cart);
@@ -51,9 +52,9 @@ const Home = () => {
           <p className="text-lg md:text-xl lg:text-2xl xl:text-3xl mb-8 text-white text-left">
             Find your dream home with us
           </p>
-          <button className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded text-left">
+          <Link to={"/cart"} className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded text-left">
             Book a Table
-          </button>
+          </Link>
         </div>
       </div>
 

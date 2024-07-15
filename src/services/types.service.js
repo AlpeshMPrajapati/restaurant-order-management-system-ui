@@ -17,3 +17,12 @@ export const getTypes = async () => {
     return error.message;
   }
 };
+
+export const getTypeById = async (id) => {
+  try {
+    const res = await axiosGET(`/types/${id}`);
+    return res;
+  } catch (error) {
+    return error.message;
+  }
+};
