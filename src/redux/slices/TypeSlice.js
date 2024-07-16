@@ -1,7 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
   axiosDELETE,
-  axiosGET,
   axiosPOST,
   axiosPUT,
 } from "../../services/axios.services";
@@ -23,11 +22,10 @@ export const updateType = createAsyncThunk(
   "type/updateType",
   async (details, { rejectWithValue }) => {
     try {
-      console.log(details);
       const res = await axiosPUT(`/types/${details.id}`, {
         type: details.data,
       });
-      return res;
+      return res.data;
     } catch (error) {
       return rejectWithValue(error?.message || error?.messages);
     }
@@ -139,7 +137,7 @@ const TypeSlice = createSlice({
           (type) => type.id === action.payload.id
         );
         if (index !== -1) {
-          state.menuItems.splice(index, 1);
+          state.types.splice(index, 1);
         }
       })
       .addCase(deleteType.rejected, (state, action) => {

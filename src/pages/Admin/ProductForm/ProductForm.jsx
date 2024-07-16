@@ -28,6 +28,7 @@ const ProductForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [options, setOptions] = useState([]);
+  const [img, setImg] = useState(null);
   const {
     register,
     handleSubmit,
@@ -96,6 +97,7 @@ const ProductForm = () => {
   };
 
   const handleRemoveImg = () => {
+    setImg(null);
     setFormData((prev) => ({ ...prev, url: "" }));
   };
 
@@ -155,7 +157,7 @@ const ProductForm = () => {
     }
     // eslint-disable-next-line
   }, [id]);
-  console.log(errors);
+
   return (
     <div className="container w-full mx-auto p-4">
       <h1 className="text-2xl text-center font-bold mb-4">
@@ -214,10 +216,10 @@ const ProductForm = () => {
           />
         </div>
         <div className="mb-4">
-          {formData?.url ? (
+          {img || formData?.url ? (
             <div>
               <div className="img">
-                <img src={formData.url} alt="img" width={100} />
+                <img src={formData?.url || URL.createObjectURL(img)} alt="img" width={100} />
               </div>
               <div className="cancel">
                 <IoIosRemoveCircleOutline onClick={handleRemoveImg} />
@@ -230,7 +232,9 @@ const ProductForm = () => {
               id="image"
               type="file"
               accept="image/*"
-              register={register("productImage")}
+              register={register("productImage", {
+                onChange: (e) => setImg(e.target.files[0]),
+              })}
               error={errors.productImage?.message}
             />
           )}

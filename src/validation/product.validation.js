@@ -27,8 +27,7 @@ export function createProductSchema(isEditing) {
       message: "isAvailable is Required",
     }),
     types: z
-      .array(z.object({ label: z.string(), value: z.number() }))
-      .min(1, "select at least one"),
+      .array(z.object({ label: z.string(), value: z.number() })).optional(),
     productImage: isEditing
       ? z
           .instanceof(FileList)

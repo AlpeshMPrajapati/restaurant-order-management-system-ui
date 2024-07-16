@@ -3,7 +3,7 @@ import { BsFillCartPlusFill, BsFillCartXFill } from "react-icons/bs";
 import { Link } from "react-router-dom";
 
 const MenuItem = (props) => {
-  const { img, name, likeCount, id, addToCart, removeFromCart, cart, price } =
+  const { img, name, id, addToCart, removeFromCart, cart, price } =
     props;
 
   return (
@@ -19,7 +19,7 @@ const MenuItem = (props) => {
           </div>
         </Link>
         <div className="details pt-1 flex justify-between">
-          <h4>{name}</h4>
+          <h4 className="truncate w-[60%]">{name}</h4>
           <div className="flex flex-col items-end">
             <p>price: ₹{price}</p>
           </div>

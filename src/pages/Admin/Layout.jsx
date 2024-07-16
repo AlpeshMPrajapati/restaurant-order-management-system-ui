@@ -12,8 +12,10 @@ const AdminLayout = () => {
     { path: "/orders", name: "Orders" },
     { path: "/table/add", name: "Add Table" },
     { path: "/tables", name: "Tables" },
-    { path: "/types/add", name: "Add Type" },
+    { path: "/type/add", name: "Add Type" },
     { path: "/types", name: "Types" },
+    { path: "/category/add", name: "Add Category" },
+    { path: "/categories", name: "Categories" },
   ];
 
   return (
