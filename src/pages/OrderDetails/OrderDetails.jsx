@@ -57,7 +57,7 @@ const OrderDetails = () => {
             quantity: item.quantity,
             price: item.quantity * item.price,
             category_name: item.category_item.name,
-            type: item.type.type,
+            type: item.type?.type||"-",
           })),
         };
         // console.log(order)
@@ -136,7 +136,7 @@ const OrderDetails = () => {
               {order.order_items.map((item) => (
                 <tr key={item.id} className="border-b hover:bg-gray-50">
                   <td className="px-6 py-4">{item.category_name}</td>
-                  <td className="px-6 py-4">{item.type}</td>
+                  <td className="px-6 py-4">{item?.type}</td>
                   <td className="px-6 py-4">{item.quantity}</td>
                   <td className="px-6 py-4">₹{item.price?.toFixed(2)}</td>
                 </tr>

@@ -16,7 +16,6 @@ const Cart = () => {
   const table = useSelector((state) => state.table);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
-  const [type_id, setType_id] = useState("");
   const getTotal = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
   };
@@ -45,7 +44,7 @@ const Cart = () => {
     }
   };
 
-  const handleType = (itemId, currentQuantity,type_id) => {
+  const handleType = (itemId, currentQuantity, type_id) => {
     console.log(typeRef.current.value);
     dispatch(
       updateCart({
@@ -61,7 +60,6 @@ const Cart = () => {
   };
 
   const openModal = () => {
-    console.log(auth);
     if (auth.isLoggedIn) {
       setIsModalOpen(true);
     } else {
@@ -77,7 +75,6 @@ const Cart = () => {
   const handleOrder = (order) => {
     const newOrder = { ...order, userId: auth.user.userDetail.id };
     dispatch(createOrder(newOrder)).then((res) => {
-      console.log(res);
       if (res.payload) {
         toast.success("Order Placed !");
         socket.emit("send_notification_to_restaurant", res.payload.id);
@@ -89,6 +86,7 @@ const Cart = () => {
 
   useEffect(() => {
     socket.on("fetchTables", () => {
+      console.log("fetchdata");
       dispatch(fetchTables());
     });
     dispatch(fetchTables());
@@ -188,7 +186,7 @@ const Cart = () => {
         closeModal={closeModal}
         cart={cart}
         total={getTotal()}
-        tables={table.tables.filter((table) => table.is_available)}
+        tables={table.availableTables}
         handleOrder={handleOrder}
       />
     </div>
