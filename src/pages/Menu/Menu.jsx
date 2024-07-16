@@ -16,15 +16,14 @@ const Menu = () => {
   const addToCart = (item) => {
     const newItem = { ...item };
     newItem.url = item.assets[0].url;
-    newItem.likeCount = item.likes.length;
     delete newItem.assets;
-    delete newItem.likes;
+
     dispatch(add({ ...newItem, quantity: 1 }));
     toast.success("Item added to cart");
   };
   const removeFromCart = (id) => {
     dispatch(remove(id));
-    toast.error("Item removed from cart")
+    toast.error("Item removed from cart");
   };
 
   function filterCategoryItems(categoryName) {
@@ -45,7 +44,15 @@ const Menu = () => {
     getCategories().then((res) => {
       const categories = res.data.map((item) => item.name);
       setCategories(categories);
-      setItems(res.data);
+      const data = res.data.map((item) => ({
+        ...item,
+        category_items: item.category_items.map((citem) => ({
+          ...citem,
+          types: citem.types.map((type) => ({ id: type.id, type: type.type })),
+        })),
+      }));
+
+      setItems(data);
     });
   }, []);
 
