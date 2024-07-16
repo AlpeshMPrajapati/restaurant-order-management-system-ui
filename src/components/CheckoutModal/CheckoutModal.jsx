@@ -19,18 +19,18 @@ const CheckoutModal = ({
   const handleSubmit = () => {
     const orderItems = cart.map((item) => ({
       item_id: item.id,
-      type_id: Number(item.type_id),
+      type_id: Number(item.type_id)||null,
       quantity: item.quantity,
       price: item.price,
     }));
-    console.log(orderItems)
+
     const order = {
       tableId: Number(selectedTable),
       total: total,
       start_time: new Date(), // This will be sent to the backend
       orderItems,
     };
-    console.log(order);
+
     handleOrder(order);
     closeModal();
   };

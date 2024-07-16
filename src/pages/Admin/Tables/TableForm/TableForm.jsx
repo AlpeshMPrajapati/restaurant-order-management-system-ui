@@ -5,7 +5,7 @@ import Input from "../../../../components/common/Input/Input";
 import Button from "../../../../components/common/Button/Button";
 import { useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { z } from "zod";
+import socket from '../../../../services/socket.services'
 import { createTable, updateTable } from "../../../../redux/slices/TableSlice";
 import toast from "react-hot-toast";
 import { handleKeyPress } from "../../../../validation/number.validation";
@@ -36,7 +36,7 @@ const TableForm = () => {
         isAvailable: data.is_available === "true",
       };
       dispatch(updateTable({ id, data })).then((res) => {
-        console.log(res);
+        socket.emit("fetchAllTables");
         if (res?.payload?.id) {
           toast.success("Table updated successfully");
           navigate("/tables");
@@ -46,6 +46,7 @@ const TableForm = () => {
       dispatch(createTable({ ...data, capacity: Number(data.capacity) })).then(
         (res) => {
           if (res?.payload?.id) {
+            socket.emit("fetchAllTables");
             toast.success("Table created successfully");
             navigate("/tables");
           }

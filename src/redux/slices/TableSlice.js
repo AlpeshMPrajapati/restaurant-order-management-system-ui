@@ -82,6 +82,7 @@ export const deleteTable = createAsyncThunk(
 const initialState = {
   tables: [],
   table: null,
+  availableTables: [],
   loading: false,
   error: null,
 };
@@ -103,6 +104,10 @@ const TableSlice = createSlice({
       })
       .addCase(fetchTables.fulfilled, (state, action) => {
         state.loading = false;
+        state.availableTables = action.payload.filter(
+          (table) => table.is_available === true
+        );
+        console.log(action.payload)
         state.tables = action.payload;
       })
       .addCase(fetchTables.rejected, (state, action) => {
