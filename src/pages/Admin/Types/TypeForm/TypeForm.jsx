@@ -34,7 +34,7 @@ const TypeForm = () => {
     if (id) {
       dispatch(updateType({ id, data:data.type })).then((res) => {
         console.log(res);
-        if (res?.payload?.success) {
+        if (res?.payload?.id) {
           toast.success("Type updated successfully");
           navigate("/types");
         }

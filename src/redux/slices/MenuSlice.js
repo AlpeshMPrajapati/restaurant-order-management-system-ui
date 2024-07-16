@@ -6,10 +6,6 @@ import {
   axiosPUT,
 } from "../../services/axios.services";
 
-export const getMenuItems = createAsyncThunk("menu/getMenuItems", async () => {
-  const res = await axiosGET("/categories");
-  return res.data;
-});
 export const getAllCategoryItems = createAsyncThunk(
   "menu/getAllCategoryItems",
   async () => {
@@ -23,28 +19,6 @@ export const getTopItems = createAsyncThunk("menu/getTopItems", async () => {
   return res.data;
 });
 
-export const getMenuItemById = createAsyncThunk(
-  "menu/getMenuItemById",
-  async (id) => {
-    const res = await axiosGET(`/category-items/${id}`);
-    return res.data;
-  }
-);
-
-export const createMenuItem = createAsyncThunk(
-  "menu/createMenuItem",
-  async (menuItem, { rejectWithValue }) => {
-    try {
-      const res = await axiosPOST("/categories", menuItem);
-      return res;
-    } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data?.messages
-      );
-    }
-  }
-);
-
 export const createCategoryItem = createAsyncThunk(
   "menu/createCategoryItem",
   async (categoryItem, { rejectWithValue }) => {
@@ -54,7 +28,7 @@ export const createCategoryItem = createAsyncThunk(
       return res.data;
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data?.messages
+        error?.message || error?.messages
       );
     }
   }
@@ -71,28 +45,47 @@ export const updateCategoryItem = createAsyncThunk(
       return res.data;
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data?.messages
+        error?.message || error?.messages
       );
     }
   }
 );
 
-export const updateMenuItem = createAsyncThunk(
-  "menu/updateMenuItem",
-  async (menuItem, { rejectWithValue }) => {
+export const getAllCategories = createAsyncThunk("menu/getAllCategories", async () => {
+  const res = await axiosGET("/categories");
+  return res.data;
+});
+
+export const createCategory = createAsyncThunk(
+  "menu/createCategory",
+  async (data, { rejectWithValue }) => {
     try {
-      const res = await axiosPUT(`/categories/${menuItem.id}`, menuItem);
+      const res = await axiosPOST("/categories", data);
       return res.data;
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data?.messages
+        error?.message || error?.messages
       );
     }
   }
 );
 
-export const deleteMenuItem = createAsyncThunk(
-  "menu/deleteMenuItem",
+export const updateCategory = createAsyncThunk(
+  "menu/updateCategory",
+  async (menuItem, { rejectWithValue }) => {
+    try {
+      const res = await axiosPUT(`/categories/${menuItem.id}`, {name:menuItem.data});
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.message || error?.messages
+      );
+    }
+  }
+);
+
+export const deleteCategory = createAsyncThunk(
+  "menu/deleteCategory",
   async (id) => {
     const res = await axiosDELETE(`/categories/${id}`);
     return res;
@@ -103,7 +96,6 @@ export const deleteCategoryItem = createAsyncThunk(
   "menu/deleteCategoryItem",
   async (id) => {
     const res = await axiosDELETE(`/category-items/${id}`);
-    console.log(res)
     return res;
   }
 );
@@ -125,15 +117,15 @@ const MenuSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(getMenuItems.pending, (state, action) => {
+      .addCase(getAllCategories.pending, (state, action) => {
         state.error = false;
         state.loading = true;
       })
-      .addCase(getMenuItems.fulfilled, (state, action) => {
+      .addCase(getAllCategories.fulfilled, (state, action) => {
         state.loading = false;
         state.menuItems = action.payload;
       })
-      .addCase(getMenuItems.rejected, (state, action) => {
+      .addCase(getAllCategories.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
@@ -167,39 +159,25 @@ const MenuSlice = createSlice({
       });
 
     builder
-      .addCase(getMenuItemById.pending, (state, action) => {
+      .addCase(createCategory.pending, (state, action) => {
         state.error = false;
         state.loading = true;
       })
-      .addCase(getMenuItemById.fulfilled, (state, action) => {
-        state.loading = false;
-        state.menuItem = action.payload;
-      })
-      .addCase(getMenuItemById.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      });
-
-    builder
-      .addCase(createMenuItem.pending, (state, action) => {
-        state.error = false;
-        state.loading = true;
-      })
-      .addCase(createMenuItem.fulfilled, (state, action) => {
+      .addCase(createCategory.fulfilled, (state, action) => {
         state.loading = false;
         state.menuItems.push(action.payload);
       })
-      .addCase(createMenuItem.rejected, (state, action) => {
+      .addCase(createCategory.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 
     builder
-      .addCase(updateMenuItem.pending, (state, action) => {
+      .addCase(updateCategory.pending, (state, action) => {
         state.error = false;
         state.loading = true;
       })
-      .addCase(updateMenuItem.fulfilled, (state, action) => {
+      .addCase(updateCategory.fulfilled, (state, action) => {
         state.loading = false;
         const index = state.menuItems.findIndex(
           (menuItem) => menuItem.id === action.payload.id
@@ -208,17 +186,17 @@ const MenuSlice = createSlice({
           state.menuItems[index] = action.payload;
         }
       })
-      .addCase(updateMenuItem.rejected, (state, action) => {
+      .addCase(updateCategory.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 
     builder
-      .addCase(deleteMenuItem.pending, (state, action) => {
+      .addCase(deleteCategory.pending, (state, action) => {
         state.error = false;
         state.loading = true;
       })
-      .addCase(deleteMenuItem.fulfilled, (state, action) => {
+      .addCase(deleteCategory.fulfilled, (state, action) => {
         state.loading = false;
         const index = state.menuItems.findIndex(
           (menuItem) => menuItem.id === action.payload.id
@@ -227,7 +205,7 @@ const MenuSlice = createSlice({
           state.menuItems.splice(index, 1);
         }
       })
-      .addCase(deleteMenuItem.rejected, (state, action) => {
+      .addCase(deleteCategory.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

@@ -10,7 +10,7 @@ import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import { useDispatch, useSelector } from "react-redux";
-import { currUser, setLoggedIn } from "./redux/slices/AuthSlice";
+import { setLoggedIn } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
@@ -30,6 +30,8 @@ import NotFound from "./components/common/NotFound/NotFound";
 import { jwtDecode } from "jwt-decode";
 import Types from "./pages/Admin/Types/Types/Types";
 import TypeForm from "./pages/Admin/Types/TypeForm/TypeForm";
+import Categories from "./pages/Admin/Categories/Categories/Categories";
+import CategoryForm from "./pages/Admin/Categories/CategoryForm/CategoryForm";
 
 function App() {
   const dispatch = useDispatch();
@@ -74,9 +76,12 @@ function App() {
               <Route path="/table/edit/:id" element={<TableForm />} />
               <Route path="/tables" element={<TableList />} />
               <Route path="/types" element={<Types />} />
-              <Route path="/types/add" element={<TypeForm />} />
+              <Route path="/type/add" element={<TypeForm />} />
               <Route path="/type/edit/:id" element={<TypeForm />} />
               <Route path="/product/edit/:id" element={<AddProduct />} />
+              <Route path="/categories" element={<Categories />} />
+              <Route path="/category/add" element={<CategoryForm />} />
+              <Route path="/category/edit/:id" element={<CategoryForm />} />
             </Route>
           )}
           <Route path="/" element={<Layout />}>

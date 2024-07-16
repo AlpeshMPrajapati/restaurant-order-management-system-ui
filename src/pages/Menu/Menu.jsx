@@ -51,7 +51,7 @@ const Menu = () => {
           types: citem.types.map((type) => ({ id: type.id, type: type.type })),
         })),
       }));
-
+      
       setItems(data);
     });
   }, []);

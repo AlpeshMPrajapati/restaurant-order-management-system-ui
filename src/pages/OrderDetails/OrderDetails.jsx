@@ -145,13 +145,14 @@ const OrderDetails = () => {
           </table>
         </div>
         {permission === true && (
-          <div>
+          <div className="flex items-center gap-3 p-4">
             <Button
               type="button"
               value="Edit"
+              className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
               onClick={() => navigate(`/order/edit/${orderId}`)}
             />
-            <Button type="button" value="Delete" onClick={handleDelete} />
+            <Button type="button" value="Delete" className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" onClick={handleDelete} />
           </div>
         )}
       </div>

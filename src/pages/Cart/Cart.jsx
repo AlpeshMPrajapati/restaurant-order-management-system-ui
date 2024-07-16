@@ -16,7 +16,7 @@ const Cart = () => {
   const table = useSelector((state) => state.table);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
-
+  const [type_id, setType_id] = useState("");
   const getTotal = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
   };
@@ -45,12 +45,13 @@ const Cart = () => {
     }
   };
 
-  const handleType = (itemId, currentQuantity) => {
+  const handleType = (itemId, currentQuantity,type_id) => {
+    console.log(typeRef.current.value);
     dispatch(
       updateCart({
         itemId,
         quantity: currentQuantity,
-        type_id: typeRef.current.value,
+        type_id: type_id || null,
       })
     );
   };
@@ -126,7 +127,10 @@ const Cart = () => {
                         id="type"
                         className="px-2 py-1"
                         ref={typeRef}
-                        onChange={() => handleType(item.id, item.quantity)}
+                        value={item?.type_id || ""}
+                        onChange={(e) =>
+                          handleType(item.id, item.quantity, e.target.value)
+                        }
                       >
                         {item.types.map((type) => (
                           <option key={type.id} value={type.id}>

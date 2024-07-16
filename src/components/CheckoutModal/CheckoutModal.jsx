@@ -19,10 +19,11 @@ const CheckoutModal = ({
   const handleSubmit = () => {
     const orderItems = cart.map((item) => ({
       item_id: item.id,
-      type_id: 1,
+      type_id: Number(item.type_id),
       quantity: item.quantity,
       price: item.price,
     }));
+    console.log(orderItems)
     const order = {
       tableId: Number(selectedTable),
       total: total,

@@ -20,7 +20,7 @@ const Notification = () => {
 
   if (decoded?.roleId) {
     socket.on(`notification-${decoded.roleId}`, (notification) => {
-      console.log(notification);
+      console.log(notification);  
       setIsNotification(notification);
     });
   }
@@ -29,7 +29,7 @@ const Notification = () => {
     if (isNotification) {
       dispatch(addNotification(isNotification));
     }
-  }, [dispatch, isNotification, decoded.roleId]);
+  }, [dispatch, isNotification]);
 
   return (
     <div className="fixed bottom-0 right-0 m-4 space-y-4">

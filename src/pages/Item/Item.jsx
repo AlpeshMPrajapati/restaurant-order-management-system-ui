@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getMenuItemById } from "../../redux/slices/MenuSlice";
 import { add, remove } from "../../redux/slices/CartSlice";
 import toast from "react-hot-toast";
 import { getCategoryItemById } from "../../services/product.services";
