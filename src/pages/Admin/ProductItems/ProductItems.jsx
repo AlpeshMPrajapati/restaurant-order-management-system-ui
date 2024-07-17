@@ -39,6 +39,7 @@ const ProductItems = () => {
           dispatch(deleteCategoryItem(id)).then((res) => {
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
+              dispatch(getAllCategoryItems());
               navigate("/products");
             } else {
               toast.error("Something went wrong");
@@ -68,30 +69,13 @@ const ProductItems = () => {
   return (
     <div className="max-w-[900px] mx-auto my-5">
       <h2 className="text-2xl font-bold text-center p-3">Items</h2>
-      <div className="w-full search flex items-center gap-2 py-2">
-        <div>
-          <input
-            type="text"
-            name="search"
-            id="search"
-            value={search}
-            onChange={(e)=>setSearch(e.target.value)}
-            className="border py-1 px-2 rounded-sm"
-            placeholder="search"
-          />
-        </div>
-        <div className="btn">
-          <button className="bg-gray-700 text-white px-4 py-1 rounded-sm" onClick={handleSearch}>
-            search
-          </button>
-        </div>
-      </div>
       <div>
         <Table
           columns={columns}
           data={data}
           linkPrefix={"/product/edit"}
           actions={actions}
+          prefix={"/category-items/product"}
         />
       </div>
     </div>

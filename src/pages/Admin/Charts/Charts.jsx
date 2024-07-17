@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import Chart from "react-apexcharts";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  fetchMonthWiseOrder,
-  fetchMonthWiseRevenue,
+  fetchOrderData,
+  fetchRevenue,
   fetchTrendingItems,
 } from "../../../redux/slices/DashboardSlice";
 
@@ -11,7 +11,7 @@ const Filter = ({ filter, setFilter }) => {
   return (
     <div className="w-full flex items-center">
       <label htmlFor="filter" className="flex items-center">
-        <span>Filter : {" "}</span>
+        <span>Filter : </span>
       </label>
       <select
         id="filter"
@@ -36,36 +36,38 @@ const Charts = () => {
   useEffect(() => {
     switch (filter) {
       case "week":
-        dispatch(fetchMonthWiseOrder("week"));
-        dispatch(fetchMonthWiseRevenue("week"));
+        dispatch(fetchOrderData("week"));
+        dispatch(fetchRevenue("week"));
         break;
       case "month":
-        dispatch(fetchMonthWiseOrder("month"));
-        dispatch(fetchMonthWiseRevenue("month"));
+        dispatch(fetchOrderData("month"));
+        dispatch(fetchRevenue("month"));
         break;
       case "year":
-        dispatch(fetchMonthWiseOrder("year"));
-        dispatch(fetchMonthWiseRevenue("year"));
+        dispatch(fetchOrderData("year"));
+        dispatch(fetchRevenue("year"));
         break;
       default:
-        dispatch(fetchMonthWiseOrder());
-        dispatch(fetchMonthWiseRevenue());
+        dispatch(fetchOrderData("month"));
+        dispatch(fetchRevenue("month"));
     }
     dispatch(fetchTrendingItems());
   }, [dispatch, filter]);
 
-  const monthWiseOrder = {
+  const orderData = {
     chart: {
       type: "line",
     },
     series: [
       {
         name: "orders",
-        data: dashboard.monthWiseOrder?.map((order) => order.order_count),
+        data: dashboard.orderData?.map((order) => order.order_count),
       },
     ],
     xaxis: {
-      categories: dashboard.monthWiseOrder?.map((order) => order.month),
+      categories: dashboard.orderData?.map((order) =>
+        filter === "week" ? `week-${order.data.split("-")[1]}` : order.data
+      ),
     },
   };
 
@@ -75,31 +77,20 @@ const Charts = () => {
     labels: dashboard.trendingItems.map((item) => item.name),
   };
 
-  const monthWiseRevenue = {
+  const revenueData = {
     chart: {
       type: "line",
     },
     series: [
       {
         name: "revenue in Rupee",
-        data: dashboard.monthWiseRevenue.map((revenue) => revenue.total_amount),
+        data: dashboard.revenueData?.map((revenue) => revenue.revenue),
       },
     ],
     xaxis: {
-      categories: [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
-      ],
+      categories: dashboard.revenueData?.map((revenue) =>
+        filter === "week" ? `week-${revenue.data.split("-")[1]}` : revenue.data
+      ),
     },
   };
 
@@ -109,30 +100,62 @@ const Charts = () => {
       <div className="grid grid-cols-2 gap-4 p-4">
         <div className="p-4 bg-white rounded shadow w-full">
           <h2 className="text-lg font-bold mb-2">Trending Items</h2>
-          <Chart
-            options={trendingItems}
-            series={trendingItems.series}
-            type="pie"
-            height={200}
-          />
+          {trendingItems.series?.length > 0 ? (
+            <Chart
+              options={trendingItems}
+              series={trendingItems.series}
+              type="pie"
+              height={200}
+            />
+          ) : (
+            <p className="w-full h-full flex items-center justify-center text-red-600 font-semibold">
+              No Data Found
+            </p>
+          )}
         </div>
-        <div className="p-4 bg-white rounded shadow w-full">
-          <h2 className="text-lg font-bold mb-2">{filter === "month" ? "Monthly" : filter === "year" ? "Yearly": "Weekly"} Total Orders</h2>
-          <Chart
-            options={monthWiseOrder}
-            series={monthWiseOrder.series}
-            type="line"
-            height={200}
-          />
+        <div className="p-4 bg-white rounded shadow w-full min-h-[270px] h-full">
+          <h2 className="text-lg font-bold mb-2">
+            {filter === "month"
+              ? "Monthly"
+              : filter === "year"
+              ? "Yearly"
+              : "Weekly"}{" "}
+            Total Orders
+          </h2>
+          {orderData.series?.length > 0 ? (
+            <Chart
+              options={orderData}
+              series={orderData.series}
+              type="line"
+              height={200}
+            />
+          ) : (
+            <p className="w-full h-full flex items-center justify-center text-red-600 font-semibold">
+              No Data Found
+            </p>
+          )}
         </div>
-        <div className="p-4 bg-white rounded shadow">
-          <h2 className="text-lg font-bold mb-2">{filter === "month" ? "Monthly" : filter === "year" ? "Yearly": "Weekly"}  Revenue</h2>
-          <Chart
-            options={monthWiseRevenue}
-            series={monthWiseRevenue.series}
-            type="line"
-            height={200}
-          />
+        <div className="p-4 bg-white rounded shadow min-h-[270px] h-full">
+          <h2 className="text-lg font-bold mb-2">
+            {filter === "month"
+              ? "Monthly"
+              : filter === "year"
+              ? "Yearly"
+              : "Weekly"}{" "}
+            Revenue
+          </h2>
+          {revenueData.series?.length > 0 ? (
+            <Chart
+              options={revenueData}
+              series={revenueData.series}
+              type="line"
+              height={200}
+            />
+          ) : (
+            <p className="w-full h-full flex items-center justify-center text-red-600 font-semibold">
+              No Data Found
+            </p>
+          )}
         </div>
       </div>
     </>

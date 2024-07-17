@@ -36,7 +36,7 @@ import CategoryForm from "./pages/Admin/Categories/CategoryForm/CategoryForm";
 function App() {
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
-  const token = localStorage.getItem("token") || auth?.user?.token || "";
+  const token = localStorage.getItem("token");
   let decoded;
   if (token) {
     decoded = jwtDecode(token);

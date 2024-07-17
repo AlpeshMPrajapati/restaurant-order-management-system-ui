@@ -1,14 +1,16 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { axiosGET } from "../../services/axios.services";
 
-export const fetchMonthWiseOrder = createAsyncThunk(
-  "orders/fetchMonthWiseOrder",
-  async (_, { rejectWithValue }) => {
+export const fetchOrderData = createAsyncThunk(
+  "orders/fetchOrderData",
+  async (filter, { rejectWithValue }) => {
     try {
-      const res = await axiosGET("/dashboard/getMonthWiseData");
+      const res = await axiosGET(
+        `/dashboard/getOrderData?filter=${filter}`
+      );
       return res.data;
     } catch (error) {
-      return rejectWithValue(error?.response?.data?.message);
+      return rejectWithValue(error?.message);
     }
   }
 );
@@ -20,19 +22,21 @@ export const fetchTrendingItems = createAsyncThunk(
       const res = await axiosGET("/dashboard/getTrendingItem");
       return res.data;
     } catch (error) {
-      return rejectWithValue(error?.response?.data?.message);
+      return rejectWithValue(error?.message);
     }
   }
 );
 
-export const fetchMonthWiseRevenue = createAsyncThunk(
-  "orders/fetchMonthWiseRevenue",
-  async (_, { rejectWithValue }) => {
+export const fetchRevenue = createAsyncThunk(
+  "orders/fetchRevenue",
+  async (filter, { rejectWithValue }) => {
     try {
-      const res = await axiosGET("/dashboard/getMonthlyRevenue");
+      const res = await axiosGET(
+        `/dashboard/getRevenueData?filter=${filter}`
+      );
       return res?.data;
     } catch (error) {
-      return rejectWithValue(error?.response?.data?.message);
+      return rejectWithValue(error?.message);
     }
   }
 );
@@ -40,9 +44,9 @@ export const fetchMonthWiseRevenue = createAsyncThunk(
 // Initial state
 const initialState = {
   // store all data for chart
-  monthWiseOrder: [],
+  orderData: [],
   trendingItems: [],
-  monthWiseRevenue: [],
+  revenueData: [],
   loading: false,
   error: null,
 };
@@ -58,15 +62,15 @@ const DashboardSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMonthWiseOrder.pending, (state) => {
+      .addCase(fetchOrderData.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchMonthWiseOrder.fulfilled, (state, action) => {
+      .addCase(fetchOrderData.fulfilled, (state, action) => {
         state.loading = false;
-        state.monthWiseOrder = action.payload;
+        state.orderData = action.payload;
       })
-      .addCase(fetchMonthWiseOrder.rejected, (state, action) => {
+      .addCase(fetchOrderData.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
@@ -82,15 +86,15 @@ const DashboardSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(fetchMonthWiseRevenue.pending, (state) => {
+      .addCase(fetchRevenue.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchMonthWiseRevenue.fulfilled, (state, action) => {
+      .addCase(fetchRevenue.fulfilled, (state, action) => {
         state.loading = false;
-        state.monthWiseRevenue = action.payload;
+        state.revenueData = action.payload;
       })
-      .addCase(fetchMonthWiseRevenue.rejected, (state, action) => {
+      .addCase(fetchRevenue.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

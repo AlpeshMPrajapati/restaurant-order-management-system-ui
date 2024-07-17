@@ -33,7 +33,8 @@ console.log(table.tables)
           dispatch(deleteTable(id)).then((res) => {
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
-              navigate("/products");
+              dispatch(fetchTables());
+              navigate("/tables");
             } else {
               toast.error("Something went wrong");
             }
@@ -74,6 +75,7 @@ console.log(table.tables)
         data={table.tables}
         linkPrefix="/table/edit"
         actions={actions}
+        prefix={"/tables/table"}
       />
     </div>
   )

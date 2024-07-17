@@ -5,16 +5,18 @@ export const getOrderById = async (id) => {
     const res = await axiosGET(`/orders/${id}`);
     return res;
   } catch (error) {
-    return error.message;
+    return error;
   }
 };
 
 export const getOrdersForUser = async (userId)=>{
   try {
     const res = await axiosGET(`/orders/user/${userId}`)
+    console.log(res)
     return res;
   } catch (error) {
-    return error.message
+    console.log(error)
+    return error
   }
 }
 
@@ -23,7 +25,7 @@ export const getOrderDetails  = async (orderId)=>{
     const res = await axiosGET(`/orders/${orderId}`);
     return res;
   } catch (error) {
-    return error.message
+    return error
   }
 }
 

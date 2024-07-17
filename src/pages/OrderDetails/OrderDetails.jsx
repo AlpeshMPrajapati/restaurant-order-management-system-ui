@@ -15,7 +15,7 @@ const OrderDetails = () => {
   const [permission, setPermission] = useState(false);
   const navigate = useNavigate();
   const auth = useSelector((state) => state.auth);
-  const token = localStorage?.getItem("token") || auth?.user?.token || "";
+  const token = localStorage?.getItem("token");
   let decoded;
   if (token) {
     decoded = jwtDecode(token);

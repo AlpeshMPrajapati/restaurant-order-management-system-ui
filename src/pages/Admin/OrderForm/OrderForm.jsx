@@ -2,9 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { AiOutlineDelete, AiOutlinePlus } from "react-icons/ai";
-import {
-  createOrderSchema,
-} from "../../../validation/order.validation";
+import { createOrderSchema } from "../../../validation/order.validation";
 import DropDown from "../../../components/common/DropDown/DropDown";
 import Input from "../../../components/common/Input/Input";
 import { useNavigate, useParams } from "react-router-dom";
@@ -23,8 +21,7 @@ const OrderForm = () => {
   const navigate = useNavigate();
   const auth = useSelector((state) => state.auth);
   const [permission, setPermission] = useState(false);
-  const token =
-    localStorage.getItem("token") || auth.user?.userDetail?.token || "";
+  const token = localStorage.getItem("token");
   let decoded;
   if (token) {
     decoded = jwtDecode(token);
@@ -97,8 +94,8 @@ const OrderForm = () => {
     updateOrder(id, data)
       .then((res) => {
         toast.success("order updated successfully!");
-        socket.emit("sendNotificationToUser",id)
-        socket.emit(`fetchOrder`,id)
+        socket.emit("sendNotificationToUser", id);
+        socket.emit(`fetchOrder`, id);
         navigate("/orders");
       })
       .catch((err) => toast.error(err.message));
@@ -168,7 +165,7 @@ const OrderForm = () => {
     };
 
     fetchData();
-  }, [id,replace,categoryItems,setValue]);
+  }, [id, replace, categoryItems, setValue]);
 
   const watchItems = watch("orderItems");
   const totalPrice = watchItems.reduce(

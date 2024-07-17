@@ -100,6 +100,7 @@ const Orders = () => {
           data={filteredData}
           linkPrefix={"/order/edit"}
           actions={actions}
+          prefix={"/orders/order"}
         />
       </div>
     </div>

@@ -13,18 +13,13 @@ export const signup = createAsyncThunk(
   }
 );
 
-export const currUser = createAsyncThunk("auth/currUser", async () => {
-  const res = await axiosGET("/currUser");
-  return res.success;
-});
-
 export const getUserById = createAsyncThunk("auth/getUserById", async (id) => {
   const res = await axiosGET(`/user/${id}`);
   return res.user;
 });
 
 export const logout = createAsyncThunk("users/logout", async () => {
-  const res = await axiosGET("/logout");
+  const res = await axiosGET("/logout")
   return res.success;
 });
 
@@ -43,7 +38,6 @@ export const login = createAsyncThunk(
 const AuthSlice = createSlice({
   name: "users",
   initialState: {
-    users: [],
     user: {},
     loading: false,
     error: false,
@@ -79,20 +73,6 @@ const AuthSlice = createSlice({
           state.error = action.payload;
         }
         state.loading = false;
-      });
-
-    builder
-      .addCase(currUser.pending, (state, action) => {
-        state.error = false;
-        state.loading = true;
-      })
-      .addCase(currUser.fulfilled, (state, action) => {
-        state.loading = false;
-        state.isLoggedIn = action.payload;
-      })
-      .addCase(currUser.rejected, (state, action) => {
-        state.loading = false;
-        state.isLoggedIn = false;
       });
 
     builder
@@ -138,10 +118,13 @@ const AuthSlice = createSlice({
         state.loading = false;
         state.isLoggedIn = false;
         state.user = {};
-        state.users = [];
       })
       .addCase(logout.rejected, (state, action) => {
         state.loading = false;
+        state.isLoggedIn = false;
+        state.user = {};
+        localStorage.removeItem("token")
+        console.log(action.payload)
         state.error = action.payload;
       });
   },

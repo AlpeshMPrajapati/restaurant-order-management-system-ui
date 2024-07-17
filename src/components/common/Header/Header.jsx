@@ -20,7 +20,7 @@ const Header = () => {
   const auth = useSelector((state) => state.auth);
   const [toggle, setToggle] = useState(false);
   const navigate = useNavigate();
-  const token = localStorage?.getItem("token") || auth?.user?.token || "";
+  const token = localStorage?.getItem("token");
   let decoded;
   if (token) {
     decoded = jwtDecode(token);
