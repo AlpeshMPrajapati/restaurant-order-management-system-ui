@@ -164,7 +164,7 @@ const OrderForm = () => {
     };
 
     fetchData();
-  }, [id, replace, categoryItems, setValue]);
+  }, [id]);
 
   const watchItems = watch("orderItems");
   const totalPrice = watchItems.reduce(
