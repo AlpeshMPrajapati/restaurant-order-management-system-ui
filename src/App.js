@@ -56,7 +56,8 @@ function App() {
       socket.off("message");
       socket.disconnect();
     };
-  }, [dispatch]);
+    // eslint-disable-next-line
+  }, [dispatch,token]);
 
   const isAdmin =
     (auth.isLoggedIn && auth.user.userDetail?.role_id === 2) ||
@@ -87,7 +88,6 @@ function App() {
           <Route path="/" element={<Layout />}>
             <Route path="" element={<Home />} />
             <Route path="/menu" element={<Menu />} />
-            <Route path="/order/edit/:id" element={<OrderEdit />} />
             <Route path="/menu/:id" element={<Item />} />
             <Route path="/cart" element={<Cart />} />
 
@@ -102,9 +102,11 @@ function App() {
               <Route path="/login" element={<Navigate to="/" />} />
               <Route path="/signup" element={<Navigate to="/" />} />
               <Route path="/orders" element={<UserOrders />} />
+              <Route path="/order/edit/:id" element={<OrderEdit />} />
               <Route path="/order/view/:id" element={<OrderDetails />} />
             </Route>
           </Route>
+          <Route path="/notfound" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>

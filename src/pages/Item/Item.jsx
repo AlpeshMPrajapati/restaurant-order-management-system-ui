@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { add, remove } from "../../redux/slices/CartSlice";
 import toast from "react-hot-toast";
 import { getCategoryItemById } from "../../services/product.services";
+import socket from "../../services/socket.services";
 const Item = () => {
   const { id } = useParams();
   const typeRef = useRef(null);
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const [item, setItem] = useState({});
   // const { menuItem: item } = useSelector((state) => state.menu);
@@ -41,13 +43,24 @@ const Item = () => {
   };
 
   useEffect(() => {
-    getCategoryItemById(id).then((res) => {
-      console.log(res);
-      if (res.success) {
-        setItem(res.data);
-      }
+    const fetchData = async () => {
+      getCategoryItemById(id).then((res) => {
+        console.log(res);
+        if (res.success) {
+          if (res.data.is_available) {
+            setItem(res.data);
+          } else {
+            navigate("/notfound");
+          }
+        }
+      });
+    };
+    socket.on(`fetchProduct-${id}`, async () => {
+      console.log("fdkjdf");
+      await fetchData();
     });
-  }, [id]);
+    fetchData();
+  }, [id,navigate]);
 
   return (
     <div className="flex flex-col md:flex-row max-w-4xl mx-auto my-10 bg-white rounded-lg shadow-lg overflow-hidden">
@@ -61,7 +74,9 @@ const Item = () => {
       <div className="p-6 md:w-1/2">
         <div className="font-bold text-4xl mb-4 text-gray-800">{item.name}</div>
         <p className="text-gray-600 text-lg mb-6 italic border-l-4 border-blue-500 pl-4">
-          {item.description}
+          {item.description.length > 440
+            ? `${item.description.slice(0, 440)}...`
+            : item.description}
         </p>
         <p className="text-gray-900 text-2xl mb-4">₹{item.price}</p>
         <p className="text-gray-600 mb-2">

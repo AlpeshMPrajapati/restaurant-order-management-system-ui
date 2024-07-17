@@ -4,6 +4,8 @@ import { deleteOrder, getOrderDetails } from "../../services/order.services";
 import socket from "../../services/socket.services";
 import Button from "../../components/common/Button/Button";
 import toast from "react-hot-toast";
+import { jwtDecode } from "jwt-decode";
+import { useSelector } from "react-redux";
 
 const OrderDetails = () => {
   const { id: orderId } = useParams();
@@ -12,15 +14,21 @@ const OrderDetails = () => {
   const [error, setError] = useState(null);
   const [permission, setPermission] = useState(false);
   const navigate = useNavigate();
+  const auth = useSelector((state) => state.auth);
+  const token = localStorage?.getItem("token") || auth?.user?.token || "";
+  let decoded;
+  if (token) {
+    decoded = jwtDecode(token);
+  }
 
   const handleDelete = () => {
-    if (permission) {
-      const ans = window.confirm("Are you sure? You want to Delete");
+    if (permission || decoded?.roleId === 2) {
+      const ans = window.confirm("Are you sure, Delete this Item?");
       if (ans) {
         deleteOrder(orderId).then((res) => {
-          if(res.success){
-            toast.success("Order Deleted Successfully")
-            navigate(-1)
+          if (res.success) {
+            toast.success("Order Deleted Successfully");
+            navigate(-1);
           }
         });
       }
@@ -43,7 +51,7 @@ const OrderDetails = () => {
     const fetchOrderDetails = async () => {
       try {
         const res = await getOrderDetails(orderId);
-        console.log(res.data)
+        console.log(res.data);
         const order = {
           id: res.data.id,
           table_no: res.data.table.table_no,
@@ -57,7 +65,7 @@ const OrderDetails = () => {
             quantity: item.quantity,
             price: item.quantity * item.price,
             category_name: item.category_item.name,
-            type: item.type?.type||"-",
+            type: item.type?.type || "-",
           })),
         };
         // console.log(order)
@@ -68,6 +76,11 @@ const OrderDetails = () => {
         setLoading(false);
       }
     };
+
+    socket.on(`fetchOrder-${orderId}`, async () => {
+      console.log(`fetchOrder-${orderId}`);
+      await fetchOrderDetails();
+    });
 
     fetchOrderDetails();
 
@@ -85,6 +98,8 @@ const OrderDetails = () => {
     <div className="px-8 py-2 my-6 max-w-4xl mx-auto bg-white shadow-lg rounded-lg">
       <h2 className="text-3xl font-bold mb-6">Order Details</h2>
 
+    {order ?
+    <>
       <div className="mb-8 p-4 bg-gray-100 rounded-lg shadow-inner">
         <h3 className="text-xl font-semibold mb-4">Order Information</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -144,18 +159,25 @@ const OrderDetails = () => {
             </tbody>
           </table>
         </div>
-        {permission === true && (
-          <div className="flex items-center gap-3 p-4">
-            <Button
-              type="button"
-              value="Edit"
-              className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              onClick={() => navigate(`/order/edit/${orderId}`)}
-            />
-            <Button type="button" value="Delete" className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" onClick={handleDelete} />
-          </div>
-        )}
+        {permission === true ||
+          (decoded?.roleId === 2 && (
+            <div className="flex items-center gap-3 p-4">
+              <Button
+                type="button"
+                value="Edit"
+                className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                onClick={() => navigate(`/order/edit/${orderId}`)}
+              />
+              <Button
+                type="button"
+                value="Delete"
+                className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                onClick={handleDelete}
+              />
+            </div>
+          ))}
       </div>
+      </>:<p>No Data Found</p>}
     </div>
   );
 };
