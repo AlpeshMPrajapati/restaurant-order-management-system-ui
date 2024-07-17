@@ -45,7 +45,6 @@ const Cart = () => {
   };
 
   const handleType = (itemId, currentQuantity, type_id) => {
-    console.log(typeRef.current.value);
     dispatch(
       updateCart({
         itemId,
@@ -63,7 +62,6 @@ const Cart = () => {
     if (auth.isLoggedIn) {
       setIsModalOpen(true);
     } else {
-      console.log("first");
       navigate("/login");
     }
   };
@@ -86,7 +84,6 @@ const Cart = () => {
 
   useEffect(() => {
     socket.on("fetchTables", () => {
-      console.log("fetchdata");
       dispatch(fetchTables());
     });
     dispatch(fetchTables());

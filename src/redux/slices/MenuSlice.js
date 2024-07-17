@@ -23,7 +23,6 @@ export const createCategoryItem = createAsyncThunk(
   "menu/createCategoryItem",
   async (categoryItem, { rejectWithValue }) => {
     try {
-      console.log(categoryItem);
       const res = await axiosPOST("/category-items", categoryItem);
       return res.data;
     } catch (error) {

@@ -90,7 +90,6 @@ const OrderForm = () => {
   };
 
   const onSubmit = (data) => {
-    console.log(data);
     updateOrder(id, data)
       .then((res) => {
         toast.success("order updated successfully!");
@@ -165,7 +164,7 @@ const OrderForm = () => {
     };
 
     fetchData();
-  }, [id, replace, categoryItems, setValue]);
+  }, [id]);
 
   const watchItems = watch("orderItems");
   const totalPrice = watchItems.reduce(
@@ -248,7 +247,6 @@ const OrderForm = () => {
                         onKeyDown={handleKeyPress}
                         register={register(`orderItems.${index}.quantity`, {
                           onChange: (e) => {
-                            console.log(e.target.value);
                             const quantity = parseInt(
                               Number(e.target.value) || 0,
                               10

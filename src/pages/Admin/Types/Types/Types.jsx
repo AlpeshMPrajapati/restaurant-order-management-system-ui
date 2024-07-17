@@ -11,6 +11,8 @@ const Types = () => {
   const dispatch = useDispatch();
   const type = useSelector((state) => state.type);
   const [data, setData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const columns = [
     { field: "id", label: "ID", link: false },
@@ -43,6 +45,17 @@ const Types = () => {
     },
   ];
 
+  const handleSearch = () => {
+    if (searchTerm.trim()) {
+      const filtered = data.filter(
+        (item) => item.id == searchTerm || item.type.includes(searchTerm)
+      );
+      setFilteredData(filtered);
+    } else {
+      setFilteredData(data);
+    }
+  };
+
   useEffect(() => {
     dispatch(getAllTypes());
   }, [dispatch]);
@@ -50,15 +63,34 @@ const Types = () => {
   useEffect(() => {
     const data = type.types;
     setData(data);
+    setFilteredData(data);
   }, [type.types]);
+
+  useEffect(() => {
+    handleSearch();
+  }, [searchTerm]);
+
   return (
     <div className="max-w-[900px] mx-auto my-5">
+      <h2 className="text-2xl font-bold text-center p-3">Types </h2>
+      <div className="search">
+        <div className="w-full search flex items-center gap-2 py-2 ml-1">
+          <input
+            type="text"
+            name="search"
+            id="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border py-1 px-2 rounded-sm"
+            placeholder="search"
+          />
+        </div>
+      </div>
       <Table
         columns={columns}
-        data={type.types}
+        data={filteredData}
         linkPrefix="/types/edit"
         actions={actions}
-        prefix={"/types/type"}
       />
     </div>
   );

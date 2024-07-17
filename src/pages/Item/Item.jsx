@@ -45,7 +45,6 @@ const Item = () => {
   useEffect(() => {
     const fetchData = async () => {
       getCategoryItemById(id).then((res) => {
-        console.log(res);
         if (res.success) {
           if (res.data.is_available) {
             setItem(res.data);

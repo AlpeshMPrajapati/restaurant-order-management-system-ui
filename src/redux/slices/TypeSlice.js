@@ -95,7 +95,6 @@ const TypeSlice = createSlice({
       })
       .addCase(getAllTypes.fulfilled, (state, action) => {
         state.loading = false;
-        console.log(action.payload);
         state.types = action.payload.data;
       })
       .addCase(getAllTypes.rejected, (state, action) => {

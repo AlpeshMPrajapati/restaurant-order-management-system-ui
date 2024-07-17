@@ -48,7 +48,6 @@ const ProductForm = () => {
         newFormData.append("id", id);
         data.productImage = data.productImage[0];
         for (const key in data) {
-          console.log(data[key]);
           if (Array.isArray(data[key])) {
             newFormData.append(key, JSON.stringify(data[key]));
           } else {
@@ -111,7 +110,7 @@ const ProductForm = () => {
 
       return categories;
     } catch (error) {
-      console.log(error);
+      return error;
     }
   };
 
