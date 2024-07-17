@@ -28,7 +28,6 @@ const Header = () => {
 
   const handleLogout = () => {
     dispatch(logout()).then((res) => {
-      console.log(res);
       if (res.payload) {
         toast.success("logout successfully");
         localStorage.removeItem("token");

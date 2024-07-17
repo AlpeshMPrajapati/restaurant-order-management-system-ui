@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react'
-import Table from '../../../../components/common/Table/Table'
-import { deleteTable, fetchTables } from '../../../../redux/slices/TableSlice';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import toast from 'react-hot-toast';
+import React, { useEffect, useState } from "react";
+import Table from "../../../../components/common/Table/Table";
+import { deleteTable, fetchTables } from "../../../../redux/slices/TableSlice";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
 
 const TableList = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const table = useSelector((state) => state.table);
   const [data, setData] = useState([]);
-console.log(table.tables)
+  const [filteredData, setFilteredData] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
   const columns = [
     { field: "id", label: "ID", link: false },
     { field: "table_no", label: "Table No", link: false },
@@ -20,9 +22,9 @@ console.log(table.tables)
 
   const actions = [
     {
-      type:"edit",
-      label:"Edit",
-      handler:(id)=> navigate(`/table/edit/${id}`)
+      type: "edit",
+      label: "Edit",
+      handler: (id) => navigate(`/table/edit/${id}`),
     },
     {
       type: "delete",
@@ -49,36 +51,54 @@ console.log(table.tables)
   }, [dispatch]);
 
   useEffect(() => {
-    const data = table.tables.map((order) => ({
-      ...order,
-      start_time: new Date(order.start_time).toLocaleTimeString(),
-      date: new Date(order.start_time).toLocaleDateString(),
-      complete_time: order.complete_time
-        ? new Date(order.complete_time).toLocaleTimeString()
-        : "Not Completed",
-      status_str:
-        order.status === -1
-          ? "Deleted"
-          : order.status === 0
-          ? "Pending"
-          : order.status === 1
-          ? "Completed"
-          : "",
-    }));
-    setData(data);
-    // setFilteredData(data);
-  }, [table.tables])
+    setData(table.tables);
+    setFilteredData(table.tables);
+  }, [table.tables]);
+
+  const handleSearch = () => {
+    if (searchTerm.trim()) {
+      const filtered = data.filter(
+        (item) =>
+          item.id == searchTerm ||
+          item.table_no == searchTerm ||
+          item.capacity == searchTerm ||
+          item.is_available.toString().includes(searchTerm)
+      );
+      setFilteredData(filtered);
+    } else {
+      setFilteredData(data);
+    }
+  };
+
+  useEffect(() => {
+    handleSearch();
+  }, [searchTerm]);
+
   return (
     <div className="max-w-[900px] mx-auto my-5">
-      <Table 
+      <h2 className="text-2xl font-bold text-center p-3">Tables</h2>
+      <div className="search">
+        <div className="w-full search flex items-center gap-2 py-2 ml-1">
+          <input
+            type="text"
+            name="search"
+            id="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border py-1 px-2 rounded-sm"
+            placeholder="search"
+          />
+        </div>
+      </div>
+      <Table
         columns={columns}
-        data={table.tables}
+        data={filteredData}
         linkPrefix="/table/edit"
         actions={actions}
         prefix={"/tables/table"}
       />
     </div>
-  )
-}
+  );
+};
 
-export default TableList
+export default TableList;

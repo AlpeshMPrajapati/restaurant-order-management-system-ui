@@ -39,7 +39,6 @@ export const createTable = createAsyncThunk(
   "tables/createTable",
   async (table, { rejectWithValue }) => {
     try {
-      console.log(table);
       const res = await axiosPOST("/tables", table);
       return res.data;
     } catch (error) {
@@ -107,7 +106,6 @@ const TableSlice = createSlice({
         state.availableTables = action.payload.filter(
           (table) => table.is_available === true
         );
-        console.log(action.payload)
         state.tables = action.payload;
       })
       .addCase(fetchTables.rejected, (state, action) => {

@@ -1,47 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Pagination from "../Pagination/Pagination";
 import { Link } from "react-router-dom";
-import { axiosGET } from "../../../services/axios.services";
 
-const Table = ({ data, columns, linkPrefix, actions, prefix }) => {
+const Table = ({ data, columns, linkPrefix, actions }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterData,setFilterData] = useState(data);
 
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filterData?.slice(indexOfFirstItem, indexOfLastItem);
+  const currentItems = data?.slice(indexOfFirstItem, indexOfLastItem);
 
   const onPageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
 
-  const fetchData = async () => {
-    const res = await axiosGET(`${prefix}?search=${searchTerm}`);
-    
-    setFilterData(res.data);
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, [searchTerm]);
 
   return (
     <div className="overflow-x-auto">
-      <div className="search">
-      <div className="w-full search flex items-center gap-2 py-2 ml-1">
-          <input
-            type="text"
-            name="search"
-            id="search"
-            value={searchTerm}
-            onChange={(e)=>setSearchTerm(e.target.value)}
-            className="border py-1 px-2 rounded-sm"
-            placeholder="search"
-          />
-        </div>
-      </div>
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>

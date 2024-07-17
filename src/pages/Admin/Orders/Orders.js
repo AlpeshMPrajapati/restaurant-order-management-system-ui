@@ -1,16 +1,12 @@
 import React, { useEffect, useState } from "react";
 import Table from "../../../components/common/Table/Table";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { fetchOrders } from "../../../redux/slices/OrderSlice";
+import { getOrders } from "../../../services/order.services";
 
 const Orders = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const order = useSelector((state) => state.order);
-  const [data, setData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
-  const [search, setSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const columns = [
     { field: "id", label: "ID", link: false },
@@ -31,67 +27,31 @@ const Orders = () => {
     },
   ];
 
-  const handleSearch = () => {
-    if (search.trim()) {
-      const dat = data.filter(
-        (item) =>
-          item.id === Number(search.trim()) ||
-          item.user_id === Number(search.trim()) ||
-          item.table_id === Number(search.trim()) ||
-          item.total === Number(search.trim())
-      );
-      console.log(dat);
-      setFilteredData(dat);
-    }
+
+  const fetchData = async () => {
+    const res = await getOrders(searchTerm)
+
+    setFilteredData(res);
   };
 
   useEffect(() => {
-    dispatch(fetchOrders());
-  }, [dispatch]);
-
-  useEffect(() => {
-    const data = order.orders.map((order) => ({
-      ...order,
-      start_time: new Date(order.start_time).toLocaleTimeString(),
-      date: new Date(order.start_time).toLocaleDateString(),
-      complete_time: order.complete_time
-        ? new Date(order.complete_time).toLocaleTimeString()
-        : "Not Completed",
-      status_str:
-        order.status === -1
-          ? "Cancelled"
-          : order.status === 0
-          ? "Pending"
-          : order.status === 1
-          ? "Completed"
-          : "",
-    }));
-    setData(data);
-    setFilteredData(data);
-  }, [order.orders]);
+    fetchData();
+  }, [searchTerm]);
 
   return (
     <div className="max-w-[990px] mx-auto my-5">
       <h2 className="text-2xl font-bold text-center p-3">Items</h2>
-      <div className="w-full search flex items-center gap-2 py-2">
-        <div>
+      <div className="search">
+        <div className="w-full search flex items-center gap-2 py-2 ml-1">
           <input
             type="text"
             name="search"
             id="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="border py-1 px-2 rounded-sm"
             placeholder="search"
           />
-        </div>
-        <div className="btn">
-          <button
-            className="bg-gray-700 text-white px-4 py-1 rounded-sm"
-            onClick={handleSearch}
-          >
-            search
-          </button>
         </div>
       </div>
       <div>

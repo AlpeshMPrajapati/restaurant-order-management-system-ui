@@ -124,7 +124,6 @@ const AuthSlice = createSlice({
         state.isLoggedIn = false;
         state.user = {};
         localStorage.removeItem("token")
-        console.log(action.payload)
         state.error = action.payload;
       });
   },

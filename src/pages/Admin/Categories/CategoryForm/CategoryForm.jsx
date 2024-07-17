@@ -29,10 +29,8 @@ const CategoryForm = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (id) {
       dispatch(updateCategory({ id, data: data.name })).then((res) => {
-        console.log(res);
         if (res?.payload?.id) {
           toast.success("Category updated successfully");
           navigate("/categories");
@@ -40,7 +38,6 @@ const CategoryForm = () => {
       });
     } else {
       dispatch(createCategory(data)).then((res) => {
-        console.log(res);
         if (res?.payload?.id) {
           toast.success("Category created successfully");
           navigate("/categories");

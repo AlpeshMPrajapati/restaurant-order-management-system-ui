@@ -64,7 +64,6 @@ const Menu = () => {
     };
 
     socket.on("fetchAllProducts", async () => {
-      console.log("fdkfjdkfjdk");
       await fetchData();
     });
 

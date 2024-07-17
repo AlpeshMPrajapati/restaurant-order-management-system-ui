@@ -26,3 +26,12 @@ export const getCategoryItems = async () => {
     return error.message;
   }
 };
+
+export const getProducts = async (searchTerm) => {
+  try {
+    const res = await axiosGET(`/category-items/product?search=${searchTerm}`);
+    return res.data;
+  } catch (error) {
+    return error.message;
+  }
+};

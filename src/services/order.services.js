@@ -9,13 +9,20 @@ export const getOrderById = async (id) => {
   }
 };
 
+export const getOrders = async (search) => {
+  try {
+    const res = await axiosGET(`/orders/order?search=${search}`);
+    return res.data;
+  } catch (error) {
+    return error;
+  }
+};
+
 export const getOrdersForUser = async (userId)=>{
   try {
     const res = await axiosGET(`/orders/user/${userId}`)
-    console.log(res)
     return res;
   } catch (error) {
-    console.log(error)
     return error
   }
 }

@@ -1,20 +1,18 @@
 import React, { useEffect, useState } from "react";
 import Table from "../../../components/common/Table/Table";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   deleteCategoryItem,
-  getAllCategoryItems,
 } from "../../../redux/slices/MenuSlice";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { getProducts } from "../../../services/product.services";
 
 const ProductItems = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const menu = useSelector((state) => state.menu);
-  const [data, setData] = useState([]);
-  const [search,setSearch] = useState("");
-
+  const [filteredData, setFilteredData] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const columns = [
     { field: "id", label: "ID", link: false },
@@ -39,7 +37,7 @@ const ProductItems = () => {
           dispatch(deleteCategoryItem(id)).then((res) => {
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
-              dispatch(getAllCategoryItems());
+              getProducts(searchTerm);
               navigate("/products");
             } else {
               toast.error("Something went wrong");
@@ -50,29 +48,37 @@ const ProductItems = () => {
     },
   ];
 
-  const handleSearch = ()=>{
-    if(search.trim()){
-      const dat = menu.categoryItems.filter((item)=> item.id === search.trim() || item.name.toLowerCase().includes(search.trim().toLowerCase()) || item.category_name.toLowerCase().includes(search.trim().toLowerCase()) || item.price === search.trim()||item.is_available.toString().includes(search.trim()))
-      console.log(dat)
-    }
-  }
 
+  const fetchData = async () => {
+    const res = await getProducts(searchTerm);
 
-  useEffect(() => {
-    dispatch(getAllCategoryItems());
-  }, [dispatch]);
+    setFilteredData(res);
+  };
 
   useEffect(() => {
-    setData(menu.categoryItems);
-  }, [menu.categoryItems]);
+    fetchData();
+  }, [searchTerm]);
 
   return (
     <div className="max-w-[900px] mx-auto my-5">
       <h2 className="text-2xl font-bold text-center p-3">Items</h2>
+      <div className="search">
+        <div className="w-full search flex items-center gap-2 py-2 ml-1">
+          <input
+            type="text"
+            name="search"
+            id="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border py-1 px-2 rounded-sm"
+            placeholder="search"
+          />
+        </div>
+      </div>
       <div>
         <Table
           columns={columns}
-          data={data}
+          data={filteredData}
           linkPrefix={"/product/edit"}
           actions={actions}
           prefix={"/category-items/product"}
