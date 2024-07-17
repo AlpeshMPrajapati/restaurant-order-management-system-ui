@@ -57,6 +57,7 @@ const Categories = () => {
         data={menu.menuItems}
         linkPrefix="/types/edit"
         actions={actions}
+        prefix={"/categories/category"}
       />
     </div>
   )

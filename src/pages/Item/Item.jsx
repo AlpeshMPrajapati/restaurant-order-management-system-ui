@@ -56,7 +56,6 @@ const Item = () => {
       });
     };
     socket.on(`fetchProduct-${id}`, async () => {
-      console.log("fdkjdf");
       await fetchData();
     });
     fetchData();
@@ -67,28 +66,28 @@ const Item = () => {
       <div className="md:w-1/2">
         <img
           className="w-full h-full object-cover"
-          src={item.url}
-          alt={item.name}
+          src={item?.url}
+          alt={item?.name}
         />
       </div>
       <div className="p-6 md:w-1/2">
-        <div className="font-bold text-4xl mb-4 text-gray-800">{item.name}</div>
+        <div className="font-bold text-4xl mb-4 text-gray-800">{item?.name}</div>
         <p className="text-gray-600 text-lg mb-6 italic border-l-4 border-blue-500 pl-4">
-          {item.description.length > 440
+          {item?.description?.length > 440
             ? `${item.description.slice(0, 440)}...`
-            : item.description}
+            : item?.description}
         </p>
-        <p className="text-gray-900 text-2xl mb-4">₹{item.price}</p>
+        <p className="text-gray-900 text-2xl mb-4">₹{item?.price}</p>
         <p className="text-gray-600 mb-2">
-          Category: <span className="font-semibold">{item.category_name}</span>
+          Category: <span className="font-semibold">{item?.category_name}</span>
         </p>
         <div className="text-gray-600 mb-2">
           type:
           {item.types?.length > 0 ? (
             <select name="type" id="type" className="px-2 py-1" ref={typeRef}>
-              {item.types.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.type}
+              {item?.types?.map((type) => (
+                <option key={type?.id} value={type?.id}>
+                  {type?.type}
                 </option>
               ))}
             </select>
@@ -116,12 +115,12 @@ const Item = () => {
         <button
           className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition duration-300 ease-in-out"
           onClick={() =>
-            cart.some((cartItem) => cartItem.id === item.id)
+            cart.some((cartItem) => cartItem.id === item?.id)
               ? removeFromCart(item.id)
               : addToCart(item, quantity)
           }
         >
-          {cart.some((cartItem) => cartItem.id === item.id)
+          {cart.some((cartItem) => cartItem.id === item?.id)
             ? "Remove From Cart"
             : "Add to Cart"}
         </button>

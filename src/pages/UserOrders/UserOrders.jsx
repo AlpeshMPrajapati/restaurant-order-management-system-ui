@@ -30,8 +30,12 @@ const UserOrders = () => {
     const fetchOrders = async () => {
       try {
         const data = await getOrdersForUser(auth.user.userDetail.id);
-        console.log(data)
-        const order = data.data.map((order) => ({
+        if(!data?.success){
+          localStorage.removeItem("token")
+          // navigate("/login")
+          throw data.message;
+        }
+        const order = data?.data?.map((order) => ({
           id: order.id,
           date: new Date(order.created_at).toLocaleDateString(),
           total: order.total,
@@ -59,6 +63,7 @@ const UserOrders = () => {
         data={orders}
         actions={actions}
         linkPrefix={"/user/view"}
+        prefix={"/orders/user/order"}
       />
     </div>
   );

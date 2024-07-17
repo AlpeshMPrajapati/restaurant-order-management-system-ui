@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react'
-import Table from '../../../../components/common/Table/Table'
-import { deleteTable, fetchTables } from '../../../../redux/slices/TableSlice';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import toast from 'react-hot-toast';
-import { deleteType, getAllTypes } from '../../../../redux/slices/TypeSlice';
+import React, { useEffect, useState } from "react";
+import Table from "../../../../components/common/Table/Table";
+import { deleteTable, fetchTables } from "../../../../redux/slices/TableSlice";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { deleteType, getAllTypes } from "../../../../redux/slices/TypeSlice";
 
 const Types = () => {
   const navigate = useNavigate();
@@ -19,9 +19,9 @@ const Types = () => {
 
   const actions = [
     {
-      type:"edit",
-      label:"Edit",
-      handler:(id)=> navigate(`/type/edit/${id}`)
+      type: "edit",
+      label: "Edit",
+      handler: (id) => navigate(`/type/edit/${id}`),
     },
     {
       type: "delete",
@@ -32,7 +32,8 @@ const Types = () => {
           dispatch(deleteType(id)).then((res) => {
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
-              navigate("/products");
+              dispatch(getAllTypes());
+              navigate("/types");
             } else {
               toast.error("Something went wrong");
             }
@@ -49,17 +50,18 @@ const Types = () => {
   useEffect(() => {
     const data = type.types;
     setData(data);
-  }, [type.types])
+  }, [type.types]);
   return (
     <div className="max-w-[900px] mx-auto my-5">
-      <Table 
+      <Table
         columns={columns}
         data={type.types}
         linkPrefix="/types/edit"
         actions={actions}
+        prefix={"/types/type"}
       />
     </div>
-  )
-}
+  );
+};
 
-export default Types
+export default Types;
