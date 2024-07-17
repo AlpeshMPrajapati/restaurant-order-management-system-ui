@@ -4,7 +4,6 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { AiOutlineDelete, AiOutlinePlus } from "react-icons/ai";
 import {
   createOrderSchema,
-  orderSchema,
 } from "../../../validation/order.validation";
 import DropDown from "../../../components/common/DropDown/DropDown";
 import Input from "../../../components/common/Input/Input";
@@ -21,7 +20,6 @@ import { jwtDecode } from "jwt-decode";
 const OrderForm = () => {
   const { id } = useParams();
   const [categoryItems, setCategoryItems] = useState([]);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const auth = useSelector((state) => state.auth);
   const [permission, setPermission] = useState(false);
@@ -60,6 +58,7 @@ const OrderForm = () => {
       clearInterval(intervalId);
       socket.off("permission");
     };
+    //eslint-disable-next-line
   }, []);
 
   const handleItemChange = async (index, itemId) => {
@@ -98,6 +97,8 @@ const OrderForm = () => {
     updateOrder(id, data)
       .then((res) => {
         toast.success("order updated successfully!");
+        socket.emit("sendNotificationToUser",id)
+        socket.emit(`fetchOrder`,id)
         navigate("/orders");
       })
       .catch((err) => toast.error(err.message));
@@ -150,7 +151,7 @@ const OrderForm = () => {
             quantity: item.quantity.toString(),
             price: item.price,
             item_id: item.item_id.toString(),
-            type_id: item.type_id.toString(),
+            type_id: item?.type_id?.toString() || "-",
             initial_price:
               categoryItems.find((catItem) => catItem.id === item.item_id)
                 ?.price || 0,
@@ -163,13 +164,11 @@ const OrderForm = () => {
         }
       } catch (err) {
         console.error(err);
-      } finally {
-        setLoading(false);
       }
     };
 
     fetchData();
-  }, [id, replace, setValue]);
+  }, [id,replace,categoryItems,setValue]);
 
   const watchItems = watch("orderItems");
   const totalPrice = watchItems.reduce(
@@ -181,7 +180,6 @@ const OrderForm = () => {
     return <NotFound />;
   }
 
-  console.log(errors);
   return (
     <div className="p-4 max-w-[990px] mx-auto">
       <h2 className="text-2xl font-bold">Order Form</h2>

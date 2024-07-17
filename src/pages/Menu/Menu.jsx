@@ -4,6 +4,7 @@ import MenuItem from "../../components/MenuItem/MenuItem";
 import { add, remove } from "../../redux/slices/CartSlice";
 import { getCategories } from "../../services/product.services";
 import toast from "react-hot-toast";
+import socket from "../../services/socket.services";
 
 const Menu = () => {
   const [categories, setCategories] = useState([]);
@@ -41,30 +42,44 @@ const Menu = () => {
   }
 
   useEffect(() => {
-    getCategories().then((res) => {
-      const categories = res.data.map((item) => item.name);
-      setCategories(categories);
-      const data = res.data.map((item) => ({
-        ...item,
-        category_items: item.category_items.map((citem) => ({
-          ...citem,
-          types: citem.types.map((type) => ({ id: type.id, type: type.type })),
-        })),
-      }));
-      
-      setItems(data);
+    const fetchData = async () => {
+      getCategories().then((res) => {
+        const categories = res.data.map((item) => item.name);
+        setCategories(categories);
+        const data = res.data.map((item) => ({
+          ...item,
+          category_items: item.category_items
+            .filter((citem) => citem.is_available)
+            .map((citem) => ({
+              ...citem,
+              types: citem.types.map((type) => ({
+                id: type.id,
+                type: type.type,
+              })),
+            })),
+        }));
+
+        setItems(data);
+      });
+    };
+
+    socket.on("fetchAllProducts", async () => {
+      console.log("fdkfjdkfjdk");
+      await fetchData();
     });
+
+    fetchData();
   }, []);
 
   useEffect(() => {
     if (items.length) {
       filterCategoryItems(filterCategory);
     }
-  }, [filterCategory, items.length]);
+    //eslint-disable-next-line
+  }, [filterCategory, items]);
 
   return (
     <div>
-      {/* show all filter button by category default show all items */}
       <div className="flex flex-col mt-4 flex-wrap justify-center">
         <div className="flex items-center justify-center">
           <button

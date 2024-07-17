@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
@@ -6,13 +6,18 @@ import { logout } from "../../../redux/slices/AuthSlice";
 import { jwtDecode } from "jwt-decode";
 import { IoMdNotifications } from "react-icons/io";
 import socket from "../../../services/socket.services";
-import { addNotification } from "../../../redux/slices/NotificationSlice";
+import {
+  clearNotificationOfUser,
+  getNotificationsById,
+  readNotificationOfUser,
+} from "../../../redux/slices/NotificationSlice";
+import { dateTimeFormat } from "../../../services/notification.services";
 
 const Header = () => {
+  const notificationRef = useRef(null);
   const notification = useSelector((state) => state.notification);
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
-  const [isNotification, setIsNotification] = useState(false);
   const [toggle, setToggle] = useState(false);
   const navigate = useNavigate();
   const token = localStorage?.getItem("token") || auth?.user?.token || "";
@@ -34,18 +39,48 @@ const Header = () => {
     });
   };
 
-  if (decoded?.id) {
-    socket.on(`notification-${decoded.id}`, (notification) => {
-      console.log(notification);
-      setIsNotification(notification);
-    });
-  }
+  const handleClickOutside = (event) => {
+    if (
+      notificationRef.current &&
+      !notificationRef.current.contains(event.target)
+    ) {
+      setToggle(false);
+    }
+  };
 
   useEffect(() => {
-    if (isNotification) {
-      dispatch(addNotification(isNotification));
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+    //eslint-disable-next-line
+  }, []);
+
+  useEffect(() => {
+    if (decoded?.id) {
+      dispatch(getNotificationsById(decoded.id));
+      socket.emit("fetchNotifications", decoded.id);
+      socket.on(`fetchNotificationOfUser-${decoded.id}`, () => {
+        dispatch(getNotificationsById(decoded.id));
+      });
     }
-  }, [dispatch, isNotification]);
+  }, [dispatch, decoded?.id]);
+
+  const handleReadClick = () => {
+    dispatch(readNotificationOfUser(decoded.id)).then((res) => {
+      if (res.payload) {
+        toast.success("All notifications marked as read");
+      }
+    });
+  };
+
+  const handleClearClick = () => {
+    dispatch(clearNotificationOfUser(decoded.id)).then((res) => {
+      if (res.payload) {
+        toast.success("All notifications cleared");
+      }
+    });
+  };
 
   const isAdmin =
     (auth.isLoggedIn && auth.user.userDetail?.role_id === 2) ||
@@ -73,27 +108,83 @@ const Header = () => {
           )}
           {auth.isLoggedIn && (
             <li>
-              <button className="relative" onClick={() => setToggle(!toggle)}>
-                <p className="absolute -top-4 -right-2 w-6 h-6 rounded-full flex items-center justify-center bg-red-500 text-white">
-                  <span>0</span>
-                </p>
+              <button
+                className="relative top-1"
+                onClick={() => setToggle(!toggle)}
+              >
+                {notification.notifications.filter((nt) => !nt.read).length >
+                  0 && (
+                  <p className="absolute -top-3 -right-2 w-5 h-5 rounded-full flex items-center justify-center bg-red-500 text-white">
+                    <span className="text-xs">
+                      {notification.notifications.filter((nt) => !nt.read)
+                        .length > 9
+                        ? `9+`
+                        : notification.notifications.filter((nt) => !nt.read)
+                            .length}
+                    </span>
+                  </p>
+                )}
                 <div>
                   <IoMdNotifications size={23} />
                 </div>
               </button>
               <ul
-                className={`dropdown-menu absolute bg-white px-2 py-2  ${
+                className={`dropdown-menu absolute bg-white border rounded-md max-w-[300px] w-full max-h-[250px] h-full overflow-y-scroll ${
                   toggle ? "block" : "hidden"
                 }`}
                 aria-labelledby="navbarDropdownMenuLink"
+                ref={notificationRef}
               >
-                {notification.map((notification, index) => (
-                  <li key={index}>
-                    <Link className="dropdown-item" to="#">
-                      {notification.message}
-                    </Link>
+                {notification.notifications.length > 0 && (
+                  <li className="relative mb-6">
+                    <div className="flex items-center justify-center gap-2 absolute right-0 mr-2 text-xs top-1">
+                      <button
+                        className="text-gray-700 font-semibold"
+                        onClick={handleReadClick}
+                      >
+                        mark as read
+                      </button>
+                      <button
+                        className="text-red-500 font-semibold"
+                        onClick={handleClearClick}
+                      >
+                        clear
+                      </button>
+                    </div>
                   </li>
-                ))}
+                )}
+                {notification.notifications.length > 0 ? (
+                  notification.notifications.map((notification, index) => (
+                    <li
+                      key={notification.id}
+                      className={`${
+                        notification.read ? "opacity-70" : ""
+                      } bg-gray-200 w-full px-3 py-2 mt-2`}
+                    >
+                      <Link className="dropdown-item" to="#">
+                        <span className="text-sm">
+                          {!notification.read ? (
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 bg-red-600 rounded-full"></div>
+                              <span>{notification.message}</span>
+                            </div>
+                          ) : (
+                            notification.message
+                          )}
+                        </span>
+                        <div>
+                          <span className="text-gray-500 text-[10px]">
+                            {toggle && dateTimeFormat(notification.created_at)}
+                          </span>
+                        </div>
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <li className="flex w-full h-full items-center justify-center">
+                    No Notification Found
+                  </li>
+                )}
               </ul>
             </li>
           )}

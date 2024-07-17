@@ -20,6 +20,7 @@ import { createProductSchema } from "../../../validation/product.validation";
 import { getCategoryItemById } from "../../../services/product.services";
 import Select from "react-select";
 import { getTypes } from "../../../services/types.service";
+import socket from "../../../services/socket.services";
 
 const ProductForm = () => {
   const [formData, setFormData] = useState([]);
@@ -35,14 +36,12 @@ const ProductForm = () => {
     formState: { errors },
     reset,
     control,
-    watch,
   } = useForm({
     mode: "all",
     resolver: zodResolver(createProductSchema(id ? true : false)),
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     const newFormData = new FormData();
     if (id) {
       if (data && data.productImage && data.productImage[0]) {
@@ -60,11 +59,11 @@ const ProductForm = () => {
           (res) => {
             if (res?.payload && res?.payload?.id) {
               toast.success("Item updated successfully");
+              socket.emit("fetchProduct",id)
               navigate("/products");
             }
           }
         );
-        console.log(newFormData);
       } else {
         data.id = id;
         data.url = formData.url;
@@ -72,6 +71,7 @@ const ProductForm = () => {
         dispatch(updateCategoryItem({ id, data })).then((res) => {
           if (res?.payload && res?.payload?.id) {
             toast.success("Item updated successfully");
+            socket.emit("fetchProduct",id)
             navigate("/products");
           }
         });
@@ -85,11 +85,11 @@ const ProductForm = () => {
           newFormData.append(key, data[key]);
         }
       }
-      console.log(newFormData);
+
       dispatch(createCategoryItem(newFormData)).then((res) => {
-        console.log(res);
         if (res?.payload?.newMenuItem) {
           toast.success("Item added successfully");
+          socket.emit("fetchProducts")
           navigate("/products");
         }
       });
@@ -134,7 +134,6 @@ const ProductForm = () => {
     if (id) {
       getCategoryItemById(id).then(async (res) => {
         const categories = await getCategories();
-
         const menuData = Object.keys(res.data).reduce((acc, key) => {
           if (Array.isArray(res.data[key])) {
             acc[key] = res.data[key].map((item) => ({

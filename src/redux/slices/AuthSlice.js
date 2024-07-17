@@ -55,9 +55,13 @@ const AuthSlice = createSlice({
       state.error = false;
       state.errors = [];
     },
-    setLoggedIn: (state)=>{
+    setLoggedIn: (state) => {
       state.isLoggedIn = true;
-    }
+    },
+    removeUser: (state) => {
+      state.user = {};
+      state.isLoggedIn = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -67,7 +71,6 @@ const AuthSlice = createSlice({
       })
       .addCase(signup.fulfilled, (state, action) => {
         state.loading = false;
-        state.users.push(action.payload);
       })
       .addCase(signup.rejected, (state, action) => {
         if (action.payload?.length && Array.isArray(action.payload)) {
@@ -144,6 +147,6 @@ const AuthSlice = createSlice({
   },
 });
 
-export const { clearError,setLoggedIn } = AuthSlice.actions;
+export const { clearError, setLoggedIn, removeUser } = AuthSlice.actions;
 
 export default AuthSlice.reducer;

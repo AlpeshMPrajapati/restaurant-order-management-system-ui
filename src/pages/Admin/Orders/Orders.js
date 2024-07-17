@@ -3,8 +3,6 @@ import Table from "../../../components/common/Table/Table";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchOrders } from "../../../redux/slices/OrderSlice";
-import { deleteOrder } from "../../../services/order.services";
-import toast from "react-hot-toast";
 
 const Orders = () => {
   const navigate = useNavigate();
@@ -27,24 +25,9 @@ const Orders = () => {
 
   const actions = [
     {
-      type: "edit",
-      label: "Edit",
-      handler: (id) => navigate(`/order/edit/${id}`),
-    },
-    {
-      type: "delete",
-      label: "Delete",
-      handler: (id) => {
-        const res = window.confirm("Are you sure, Delete this Item? ");
-        if (res) {
-          deleteOrder(id).then((res) => {
-            if (res.success) {
-              toast.success("Order Deleted Successfully");
-              dispatch(fetchOrders());
-            }
-          });
-        }
-      },
+      type: "view",
+      label: "View",
+      handler: (id) => navigate(`/order/view/${id}`),
     },
   ];
 
@@ -64,7 +47,7 @@ const Orders = () => {
 
   useEffect(() => {
     dispatch(fetchOrders());
-  }, [dispatch, deleteOrder]);
+  }, [dispatch]);
 
   useEffect(() => {
     const data = order.orders.map((order) => ({
