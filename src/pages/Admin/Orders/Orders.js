@@ -27,15 +27,20 @@ const Orders = () => {
     },
   ];
 
-
   const fetchData = async () => {
-    const res = await getOrders(searchTerm)
+    const res = await getOrders(searchTerm);
 
     setFilteredData(res);
   };
 
   useEffect(() => {
-    fetchData();
+    const searchHandler = setTimeout(() => {
+      fetchData();
+    }, 500);
+
+    return () => {
+      clearTimeout(searchHandler);
+    };
   }, [searchTerm]);
 
   return (

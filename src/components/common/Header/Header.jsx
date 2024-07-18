@@ -128,7 +128,7 @@ const Header = () => {
                 </div>
               </button>
               <ul
-                className={`dropdown-menu absolute bg-white border rounded-md max-w-[300px] w-full max-h-[250px] h-full overflow-y-scroll ${
+                className={`dropdown-menu absolute bg-white border rounded-md max-w-[300px] w-full h-[250px] overflow-y-scroll ${
                   toggle ? "block" : "hidden"
                 }`}
                 aria-labelledby="navbarDropdownMenuLink"

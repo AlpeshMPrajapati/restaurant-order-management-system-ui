@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Table from "../../../components/common/Table/Table";
 import { useDispatch } from "react-redux";
-import {
-  deleteCategoryItem,
-} from "../../../redux/slices/MenuSlice";
+import { deleteCategoryItem } from "../../../redux/slices/MenuSlice";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { getProducts } from "../../../services/product.services";
@@ -13,6 +11,7 @@ const ProductItems = () => {
   const dispatch = useDispatch();
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [loading,setLoading] = useState(false);
 
   const columns = [
     { field: "id", label: "ID", link: false },
@@ -34,10 +33,10 @@ const ProductItems = () => {
       handler: (id) => {
         const res = window.confirm("Are you sure, Delete this Item? ");
         if (res) {
-          dispatch(deleteCategoryItem(id)).then((res) => {
+          dispatch(deleteCategoryItem(id)).then(async(res) => {
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
-              getProducts(searchTerm);
+              await fetchData(searchTerm);
               navigate("/products");
             } else {
               toast.error("Something went wrong");
@@ -48,15 +47,22 @@ const ProductItems = () => {
     },
   ];
 
-
   const fetchData = async () => {
+    setLoading(true)
     const res = await getProducts(searchTerm);
 
     setFilteredData(res);
+    setLoading(false)
   };
 
   useEffect(() => {
-    fetchData();
+    const searchHandler = setTimeout(() => {
+      fetchData();
+    }, 500);
+
+    return () => {
+      clearTimeout(searchHandler);
+    };
   }, [searchTerm]);
 
   return (
@@ -81,7 +87,7 @@ const ProductItems = () => {
           data={filteredData}
           linkPrefix={"/product/edit"}
           actions={actions}
-          prefix={"/category-items/product"}
+          loading={loading}
         />
       </div>
     </div>

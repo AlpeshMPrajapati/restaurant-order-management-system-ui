@@ -33,6 +33,7 @@ const TableList = () => {
         const res = window.confirm("Are you sure, Delete this Item? ");
         if (res) {
           dispatch(deleteTable(id)).then((res) => {
+            console.log(res)
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
               dispatch(fetchTables());

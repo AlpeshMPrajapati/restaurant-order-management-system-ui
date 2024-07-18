@@ -162,8 +162,9 @@ const OrderForm = () => {
         console.error(err);
       }
     };
-
-    fetchData();
+    if (permission && decoded?.roleId !== 2) {
+      fetchData();
+    }
   }, [id]);
 
   const watchItems = watch("orderItems");
@@ -172,28 +173,31 @@ const OrderForm = () => {
     0
   );
 
-  if ((!permission && !token) || decoded.roleId !== 2) {
+  if ((!permission && decoded?.roleId !== 2) || !token) {
     return <NotFound />;
   }
+  const adminPermission = decoded?.roleId === 2;
 
   return (
     <div className="p-4 max-w-[990px] mx-auto">
       <h2 className="text-2xl font-bold">Order Form</h2>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-4">
-        <div className="mb-6 w-5/12">
-          <DropDown
-            label="Order Status"
-            name="status"
-            id="status"
-            options={[
-              { id: "0", name: "Pending" },
-              { id: "1", name: "Completed" },
-              { id: "-1", name: "Cancelled" },
-            ]}
-            register={register("status")}
-            error={errors.status?.message}
-          />
-        </div>
+        {adminPermission && (
+          <div className="mb-6 w-5/12">
+            <DropDown
+              label="Order Status"
+              name="status"
+              id="status"
+              options={[
+                { id: "0", name: "Pending" },
+                { id: "1", name: "Completed" },
+                { id: "-1", name: "Cancelled" },
+              ]}
+              register={register("status")}
+              error={errors.status?.message}
+            />
+          </div>
+        )}
         {permission && (
           <>
             <div>
@@ -222,20 +226,22 @@ const OrderForm = () => {
                     </div>
 
                     <div className="mb-6">
-                      <DropDown
-                        label="Type"
-                        name={`orderItems.${index}.type_id`}
-                        id={`items[${index}].type_id`}
-                        options={[
-                          { id: "", name: "Select Type" },
-                          ...(watchItems[index]?.types || []).map((type) => ({
-                            id: type.id,
-                            name: type.type,
-                          })),
-                        ]}
-                        register={register(`orderItems.${index}.type_id`)}
-                        error={errors.orderItems?.[index]?.type_id?.message}
-                      />
+                      {
+                        <DropDown
+                          label="Type"
+                          name={`orderItems.${index}.type_id`}
+                          id={`items[${index}].type_id`}
+                          options={[
+                            { id: "", name: "Select Type" },
+                            ...(watchItems[index]?.types || []).map((type) => ({
+                              id: type.id,
+                              name: type.type,
+                            })),
+                          ]}
+                          register={register(`orderItems.${index}.type_id`)}
+                          error={errors.orderItems?.[index]?.type_id?.message}
+                        />
+                      }
                     </div>
 
                     <div className="mb-6">

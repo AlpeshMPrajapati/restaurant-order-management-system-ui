@@ -3,6 +3,7 @@ import { getOrdersForUser } from "../../services/order.services";
 import { useSelector } from "react-redux";
 import Table from "../../components/common/Table/Table";
 import { useNavigate } from "react-router-dom";
+import socket from "../../services/socket.services";
 
 const UserOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -10,7 +11,7 @@ const UserOrders = () => {
   const [error, setError] = useState(null);
   const auth = useSelector((state) => state.auth);
   const navigate = useNavigate();
-  
+
   const columns = [
     { field: "id", label: "ID", link: false },
     { field: "date", label: "Order Date", link: false },
@@ -30,8 +31,8 @@ const UserOrders = () => {
     const fetchOrders = async () => {
       try {
         const data = await getOrdersForUser(auth.user.userDetail.id);
-        if(!data?.success){
-          localStorage.removeItem("token")
+        if (!data?.success) {
+          localStorage.removeItem("token");
           // navigate("/login")
           throw data.message;
         }
@@ -39,7 +40,12 @@ const UserOrders = () => {
           id: order.id,
           date: new Date(order.created_at).toLocaleDateString(),
           total: order.total,
-          status: order.status === 0 ? "Pending": order.status === 1 ? "Completed": "Cancelled",
+          status:
+            order.status === 0
+              ? "Pending"
+              : order.status === 1
+              ? "Completed"
+              : "Cancelled",
         }));
         setOrders(order);
       } catch (err) {
@@ -48,6 +54,10 @@ const UserOrders = () => {
         setLoading(false);
       }
     };
+
+    socket.on("fetchOrders", async () => {
+      await fetchOrders();
+    });
 
     fetchOrders();
   }, [auth.user.userDetail?.id]);
