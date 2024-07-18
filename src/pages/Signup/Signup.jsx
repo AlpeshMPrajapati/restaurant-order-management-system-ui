@@ -41,7 +41,7 @@ const Signup = () => {
         toast.success("Account Created Successfully");
         navigate("/login");
       } else {
-        toast.error("Something went wrong, please try again!");
+        toast.error(res?.message || "Something went wrong!");
       }
     });
   };
@@ -144,7 +144,11 @@ const Signup = () => {
             {img ? (
               <div>
                 <div className="w-[70px] h-[70px] rounded-full overflow-hidden">
-                  <img src={URL.createObjectURL(img)} alt="img" className="w-full h-full object-cover" />
+                  <img
+                    src={URL.createObjectURL(img)}
+                    alt="img"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div className="cancel">
                   <IoIosRemoveCircleOutline onClick={handleRemoveImg} />
@@ -157,7 +161,17 @@ const Signup = () => {
                 accept="image/*"
                 name="avatar"
                 register={register("avatar", {
-                  onChange: (e) => setImg(e.target.files[0]),
+                  onChange: (e) => {
+                    if (e.target?.files[0]?.size < 1000000) {
+                      setImg(e.target.files[0]);
+                    }
+                    else{
+                      toast.error("Image size should be less than 1MB.");
+                      //clear file
+                      e.target.value = "";
+                      setImg(null);
+                    }
+                  },
                 })}
                 error={errors?.avatar?.message}
                 placeholder="Enter Confirm Password"

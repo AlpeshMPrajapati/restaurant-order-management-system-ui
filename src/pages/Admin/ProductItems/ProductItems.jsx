@@ -11,7 +11,7 @@ const ProductItems = () => {
   const dispatch = useDispatch();
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [loading,setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const columns = [
     { field: "id", label: "ID", link: false },
@@ -33,7 +33,7 @@ const ProductItems = () => {
       handler: (id) => {
         const res = window.confirm("Are you sure, Delete this Item? ");
         if (res) {
-          dispatch(deleteCategoryItem(id)).then(async(res) => {
+          dispatch(deleteCategoryItem(id)).then(async (res) => {
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
               await fetchData(searchTerm);
@@ -48,11 +48,12 @@ const ProductItems = () => {
   ];
 
   const fetchData = async () => {
-    setLoading(true)
+    setLoading(true);
     const res = await getProducts(searchTerm);
-
-    setFilteredData(res);
-    setLoading(false)
+    if (res.success) {
+      setFilteredData(res);
+    }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -68,28 +69,35 @@ const ProductItems = () => {
   return (
     <div className="max-w-[900px] mx-auto my-5">
       <h2 className="text-2xl font-bold text-center p-3">Items</h2>
-      <div className="search">
-        <div className="w-full search flex items-center gap-2 py-2 ml-1">
-          <input
-            type="text"
-            name="search"
-            id="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="border py-1 px-2 rounded-sm"
-            placeholder="search"
-          />
-        </div>
-      </div>
-      <div>
-        <Table
-          columns={columns}
-          data={filteredData}
-          linkPrefix={"/product/edit"}
-          actions={actions}
-          loading={loading}
-        />
-      </div>
+      {filteredData.length > 0 ? (
+        <>
+          {console.log(filteredData)}
+          <div className="search">
+            <div className="w-full search flex items-center gap-2 py-2 ml-1">
+              <input
+                type="text"
+                name="search"
+                id="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="border py-1 px-2 rounded-sm"
+                placeholder="search"
+              />
+            </div>
+          </div>
+          <div>
+            <Table
+              columns={columns}
+              data={filteredData}
+              linkPrefix={"/product/edit"}
+              actions={actions}
+              loading={loading}
+            />
+          </div>
+        </>
+      ) : (
+        <p className="text-center py-4 text-red-600  text-xl">No Data Found!</p>
+      )}
     </div>
   );
 };

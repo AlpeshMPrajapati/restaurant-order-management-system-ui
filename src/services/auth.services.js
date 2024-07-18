@@ -5,6 +5,6 @@ export const signup = async (user) => {
     const res = await axiosPOST("/register", user);
     return res;
   } catch (error) {
-    return error.message;
+    return error;
   }
 };

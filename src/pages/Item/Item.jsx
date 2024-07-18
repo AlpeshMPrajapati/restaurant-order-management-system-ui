@@ -16,7 +16,9 @@ const Item = () => {
   const [quantity, setQuantity] = useState(1);
 
   const increment = () => {
-    setQuantity(quantity + 1);
+    if (quantity < 9) {
+      setQuantity(quantity + 1);
+    }
   };
 
   const decrement = () => {
@@ -58,7 +60,7 @@ const Item = () => {
       await fetchData();
     });
     fetchData();
-  }, [id,navigate]);
+  }, [id, navigate]);
 
   return (
     <div className="flex flex-col md:flex-row max-w-4xl mx-auto my-10 bg-white rounded-lg shadow-lg overflow-hidden">
@@ -70,7 +72,9 @@ const Item = () => {
         />
       </div>
       <div className="p-6 md:w-1/2">
-        <div className="font-bold text-4xl mb-4 text-gray-800">{item?.name}</div>
+        <div className="font-bold text-4xl mb-4 text-gray-800">
+          {item?.name}
+        </div>
         <p className="text-gray-600 text-lg mb-6 italic border-l-4 border-blue-500 pl-4">
           {item?.description?.length > 440
             ? `${item.description.slice(0, 440)}...`
