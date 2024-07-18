@@ -33,7 +33,6 @@ const TableList = () => {
         const res = window.confirm("Are you sure, Delete this Item? ");
         if (res) {
           dispatch(deleteTable(id)).then((res) => {
-            console.log(res)
             if (res?.payload?.success) {
               toast.success("Item deleted successfully");
               dispatch(fetchTables());
@@ -78,26 +77,32 @@ const TableList = () => {
   return (
     <div className="max-w-[900px] mx-auto my-5">
       <h2 className="text-2xl font-bold text-center p-3">Tables</h2>
-      <div className="search">
-        <div className="w-full search flex items-center gap-2 py-2 ml-1">
-          <input
-            type="text"
-            name="search"
-            id="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="border py-1 px-2 rounded-sm"
-            placeholder="search"
+      {filteredData.length > 0 ? (
+        <>
+          <div className="search">
+            <div className="w-full search flex items-center gap-2 py-2 ml-1">
+              <input
+                type="text"
+                name="search"
+                id="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="border py-1 px-2 rounded-sm"
+                placeholder="search"
+              />
+            </div>
+          </div>
+          <Table
+            columns={columns}
+            data={filteredData}
+            linkPrefix="/table/edit"
+            actions={actions}
+            prefix={"/tables/table"}
           />
-        </div>
-      </div>
-      <Table
-        columns={columns}
-        data={filteredData}
-        linkPrefix="/table/edit"
-        actions={actions}
-        prefix={"/tables/table"}
-      />
+        </>
+      ) : (
+        <p className="text-center py-4 text-red-600  text-xl">No Data Found!</p>
+      )}
     </div>
   );
 };

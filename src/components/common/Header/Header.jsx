@@ -20,7 +20,7 @@ const Header = () => {
   const auth = useSelector((state) => state.auth);
   const [toggle, setToggle] = useState(false);
   const navigate = useNavigate();
-  const token = localStorage?.getItem("token");
+  const token = auth.user?.token;
   let decoded;
   if (token) {
     decoded = jwtDecode(token);
@@ -50,7 +50,7 @@ const Header = () => {
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     if(!token && auth.isLoggedIn){
-      dispatch(logoutUser())
+      dispatch(logout())
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);

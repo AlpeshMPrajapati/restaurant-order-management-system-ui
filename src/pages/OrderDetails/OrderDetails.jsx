@@ -15,13 +15,12 @@ const OrderDetails = () => {
   const [permission, setPermission] = useState(false);
   const navigate = useNavigate();
   const auth = useSelector((state) => state.auth);
-  const token = localStorage?.getItem("token");
+  const token = auth.user?.token;
   let decoded;
   if (token) {
     decoded = jwtDecode(token);
   }
-  console.log(permission)
-  console.log(decoded)
+
   const handleDelete = () => {
     if (permission || decoded?.roleId === 2) {
       const ans = window.confirm("Are you sure, Delete this Item?");

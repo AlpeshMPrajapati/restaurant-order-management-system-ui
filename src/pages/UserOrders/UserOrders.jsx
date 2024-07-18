@@ -68,13 +68,17 @@ const UserOrders = () => {
   return (
     <div className="p-6 my-5 border shadow-md max-w-4xl mx-auto">
       <h2 className="text-2xl font-bold mb-4">Your Orders</h2>
-      <Table
-        columns={columns}
-        data={orders}
-        actions={actions}
-        linkPrefix={"/user/view"}
-        prefix={"/orders/user/order"}
-      />
+      {orders?.length > 0 ? (
+        <Table
+          columns={columns}
+          data={orders}
+          actions={actions}
+          linkPrefix={"/user/view"}
+          prefix={"/orders/user/order"}
+        />
+      ) : (
+        <p className="text-center py-4 text-red-600  text-xl">No Data Found!</p>
+      )}
     </div>
   );
 };

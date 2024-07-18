@@ -37,21 +37,13 @@ function App() {
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
   const [isAdmin, setIsAdmin] = useState(false);
-  const token = localStorage.getItem("token");
+  const token = auth.user?.token;
   let decoded;
   if (token) {
     decoded = jwtDecode(token);
   }
 
   useEffect(() => {
-    if (token && decoded.id) {
-      dispatch(setLoggedIn());
-      setIsAdmin(decoded.roleId == 2);
-    }
-    if (!token && auth.isLoggedIn) {
-      dispatch(logoutUser());
-    }
-
     socket.connect();
     socket.on("message", (msg) => {
       console.log(msg);
@@ -63,6 +55,12 @@ function App() {
     };
     // eslint-disable-next-line
   }, [dispatch, token]);
+
+  useEffect(() => {
+    if (token && decoded.id) {
+      setIsAdmin(decoded.roleId == 2);
+    }
+  }, [token, decoded?.id]);
 
   return (
     <div className="">
