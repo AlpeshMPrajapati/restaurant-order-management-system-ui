@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { logout } from "../../../redux/slices/AuthSlice";
+import { logout, logoutUser } from "../../../redux/slices/AuthSlice";
 import { jwtDecode } from "jwt-decode";
 import { IoMdNotifications } from "react-icons/io";
 import socket from "../../../services/socket.services";
@@ -49,6 +49,9 @@ const Header = () => {
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
+    if(!token && auth.isLoggedIn){
+      dispatch(logoutUser())
+    }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };

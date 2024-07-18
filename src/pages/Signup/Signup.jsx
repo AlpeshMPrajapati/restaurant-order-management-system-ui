@@ -1,17 +1,18 @@
 // Signup.js
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Input from "../../components/common/Input/Input";
 import TextArea from "../../components/common/TextArea/TextArea";
 import Button from "../../components/common/Button/Button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { handleKeyPress } from "../../validation/number.validation";
 import toast from "react-hot-toast";
 import { signupSchema } from "../../validation/auth.validation";
 import { signup } from "../../services/auth.services";
 import { clearError } from "../../redux/slices/AuthSlice";
+import { IoIosRemoveCircleOutline } from "react-icons/io";
 
 const Signup = () => {
   const {
@@ -21,6 +22,12 @@ const Signup = () => {
   } = useForm({ mode: "all", resolver: zodResolver(signupSchema) });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [img, setImg] = useState(null);
+
+  const handleRemoveImg = () => {
+    setImg(null);
+    // setFormData((prev) => ({ ...prev, url: "" }));
+  };
 
   const onSubmit = (data) => {
     const formData = new FormData();
@@ -128,14 +135,27 @@ const Signup = () => {
             />
           </div>
           <div className="mb-4">
-            <Input
-              label="Avatar"
-              type="file"
-              name="avatar"
-              register={register("avatar")}
-              error={errors?.avatar?.message}
-              placeholder="Enter Confirm Password"
-            />
+            {img ? (
+              <div>
+                <div className="w-[70px] h-[70px] rounded-full overflow-hidden">
+                  <img src={URL.createObjectURL(img)} alt="img" className="w-full h-full object-cover" />
+                </div>
+                <div className="cancel">
+                  <IoIosRemoveCircleOutline onClick={handleRemoveImg} />
+                </div>
+              </div>
+            ) : (
+              <Input
+                label="Avatar"
+                type="file"
+                name="avatar"
+                register={register("avatar", {
+                  onChange: (e) => setImg(e.target.files[0]),
+                })}
+                error={errors?.avatar?.message}
+                placeholder="Enter Confirm Password"
+              />
+            )}
           </div>
           <div className="mb-4 col-span-2">
             <Button
