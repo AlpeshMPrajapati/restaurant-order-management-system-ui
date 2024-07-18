@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -36,6 +36,7 @@ import CategoryForm from "./pages/Admin/Categories/CategoryForm/CategoryForm";
 function App() {
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
+  const [isAdmin, setIsAdmin] = useState(false);
   const token = localStorage.getItem("token");
   let decoded;
   if (token) {
@@ -45,6 +46,7 @@ function App() {
   useEffect(() => {
     if (token && decoded.id) {
       dispatch(setLoggedIn());
+      setIsAdmin(decoded.roleId == 2);
     }
     if (!token && auth.isLoggedIn) {
       dispatch(logoutUser());
@@ -61,8 +63,6 @@ function App() {
     };
     // eslint-disable-next-line
   }, [dispatch, token]);
-
-  const isAdmin = token && decoded?.roleId === 2;
 
   return (
     <div className="">
