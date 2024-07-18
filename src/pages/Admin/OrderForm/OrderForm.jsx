@@ -250,6 +250,7 @@ const OrderForm = () => {
                         name={`orderItems.${index}.quantity`}
                         id={`quantity`}
                         type="text"
+                        maxLenth={1}
                         onKeyDown={handleKeyPress}
                         register={register(`orderItems.${index}.quantity`, {
                           onChange: (e) => {

@@ -84,6 +84,7 @@ const TableForm = () => {
             name="tableNo"
             id="number"
             type="text"
+            maxLength={2}
             onKeyDown={handleKeyPress}
             register={register("tableNo")}
             placeholder="Enter Table Number"
@@ -99,7 +100,7 @@ const TableForm = () => {
             type="text"
             onKeyDown={handleKeyPress}
             register={register("capacity")}
-            maxLength="2"
+            maxLength={2}
             placeholder="Enter Table Capacity"
             error={errors.capacity?.message}
           />

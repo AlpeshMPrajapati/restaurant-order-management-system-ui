@@ -39,7 +39,7 @@ const Signup = () => {
     signup(formData).then((res) => {
       if (res.success) {
         toast.success("Account Created Successfully");
-        navigate("/");
+        navigate("/login");
       } else {
         toast.error("Something went wrong, please try again!");
       }
@@ -63,6 +63,7 @@ const Signup = () => {
               label="First Name"
               name="firstName"
               type="text"
+              maxLength={50}
               register={register("firstName")}
               error={errors?.firstName?.message}
               placeholder="Enter First Name"
@@ -73,6 +74,7 @@ const Signup = () => {
               label="Last Name"
               type="text"
               name="lastName"
+              maxLength={50}
               register={register("lastName")}
               error={errors?.lastName?.message}
               placeholder="Enter Last Name"
@@ -84,6 +86,7 @@ const Signup = () => {
               label="Email"
               type="text"
               name="email"
+              maxLength={50}
               register={register("email")}
               error={errors?.email?.message}
               placeholder="Enter Email"
@@ -107,6 +110,7 @@ const Signup = () => {
             <TextArea
               label="Address"
               name="address"
+              maxLength={200}
               register={register("address")}
               error={errors?.address?.message}
               placeholder="Enter Address"
@@ -118,6 +122,7 @@ const Signup = () => {
               label="Password"
               type="password"
               name="password"
+              maxLength={16}
               register={register("password")}
               error={errors?.password?.message}
               placeholder="Enter Password"
@@ -129,6 +134,7 @@ const Signup = () => {
               label="Confirm Password"
               type="password"
               name="confirmPassword"
+              maxLength={16}
               register={register("confirmPassword")}
               error={errors?.confirmPassword?.message || errors[""]?.message}
               placeholder="Enter Confirm Password"
@@ -148,6 +154,7 @@ const Signup = () => {
               <Input
                 label="Avatar"
                 type="file"
+                accept="image/*"
                 name="avatar"
                 register={register("avatar", {
                   onChange: (e) => setImg(e.target.files[0]),
