@@ -8,7 +8,18 @@ const Footer = () => {
         <div className="md:flex md:justify-between">
           <div className="mb-6 md:mb-0">
             <Link to="/" className="flex items-center">
-              ABC
+              <div className=" flex items-center gap-2">
+                <p className="w-[50px] h-[50px]">
+                  <img
+                    src={`${require("../../../assets/logo.png")}`}
+                    alt="logo"
+                    className="w-full object-cover overflow-hidden"
+                  />
+                </p>
+                <span className="text-[#331085] font-semibold">
+                  Delicious Diner
+                </span>
+              </div>
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:gap-6 sm:grid-cols-3">
@@ -74,7 +85,7 @@ const Footer = () => {
         <div className="sm:flex sm:items-center sm:justify-between">
           <span className="text-sm text-gray-500 sm:text-center">
             © 2024 {""}
-            <span className="hover:underline">ABC-Rastaurant</span>. All Rights
+            <span className="hover:underline">Delicious Diner</span>. All Rights
             Reserved.
           </span>
           <div className="flex mt-4 space-x-5 sm:justify-center sm:mt-0">

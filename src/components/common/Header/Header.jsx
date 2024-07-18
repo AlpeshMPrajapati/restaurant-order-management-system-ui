@@ -87,7 +87,18 @@ const Header = () => {
 
   return (
     <div className="flex justify-between items-center w-full p-4 shadow-md">
-      <Link to="/">ABC</Link>
+      <Link to="/">
+        <div className=" flex items-center gap-2">
+          <p className="w-[50px] h-[50px]">
+            <img
+              src={`${require("../../../assets/logo.png")}`}
+              alt="logo"
+              className="w-full object-cover overflow-hidden"
+            />
+          </p>
+          <span className="text-[#331085] font-semibold">Delicious Diner</span>
+        </div>
+      </Link>
 
       <nav>
         <ul className="flex items-center gap-x-6 text-gray-600">
