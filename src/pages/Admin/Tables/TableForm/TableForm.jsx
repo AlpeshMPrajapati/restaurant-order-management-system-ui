@@ -84,6 +84,7 @@ const TableForm = () => {
             name="tableNo"
             id="number"
             type="text"
+            onKeyDown={handleKeyPress}
             register={register("tableNo")}
             placeholder="Enter Table Number"
             error={errors.tableNo?.message}

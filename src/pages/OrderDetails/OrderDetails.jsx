@@ -20,7 +20,8 @@ const OrderDetails = () => {
   if (token) {
     decoded = jwtDecode(token);
   }
-
+  console.log(permission)
+  console.log(decoded)
   const handleDelete = () => {
     if (permission || decoded?.roleId === 2) {
       const ans = window.confirm("Are you sure, Delete this Item?");
@@ -86,6 +87,8 @@ const OrderDetails = () => {
       socket.off("permission");
     };
   }, [orderId]);
+
+  const isPermission = permission || decoded?.roleId === 2;
 
   if (loading) return <p className="text-center mt-8">Loading...</p>;
   if (error)
@@ -156,8 +159,7 @@ const OrderDetails = () => {
             </tbody>
           </table>
         </div>
-        {permission === true ||
-          (decoded?.roleId === 2 && (
+        {isPermission && (
             <div className="flex items-center gap-3 p-4">
               <Button
                 type="button"
@@ -172,7 +174,7 @@ const OrderDetails = () => {
                 onClick={handleDelete}
               />
             </div>
-          ))}
+          )}
       </div>
       </>:<p>No Data Found</p>}
     </div>

@@ -68,7 +68,7 @@ export const deleteTable = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     try {
       const res = await axiosDELETE(`/tables/${id}`);
-      return res.data;
+      return res;
     } catch (error) {
       return rejectWithValue(
         error?.response?.data?.message || error?.response?.data?.messages

@@ -5,7 +5,7 @@ function Sidebar({ routes }) {
   const auth = useSelector((state) => state.auth);
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100 w-64">
+    <div className="flex flex-col h-screen bg-gray-100 w-64 overflow-y-scroll mt-[75px]">
       <div className="flex items-center justify-between p-4 bg-white shadow-md">
         <div className="flex items-center">
           <div className="w-8 h-8 rounded-full bg-gray-300 mr-4">

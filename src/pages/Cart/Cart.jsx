@@ -77,7 +77,7 @@ const Cart = () => {
         toast.success("Order Placed !");
         socket.emit("send_notification_to_restaurant", res.payload.id);
         dispatch(clearCart());
-        navigate("/");
+        navigate("/orders");
       }
     });
   };
