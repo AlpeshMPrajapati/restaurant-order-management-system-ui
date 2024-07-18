@@ -162,9 +162,8 @@ const OrderForm = () => {
         console.error(err);
       }
     };
-    if (permission && decoded?.roleId !== 2) {
-      fetchData();
-    }
+
+    fetchData();
   }, [id]);
 
   const watchItems = watch("orderItems");
@@ -226,7 +225,7 @@ const OrderForm = () => {
                     </div>
 
                     <div className="mb-6">
-                      {
+                      { watchItems[index]?.types.length>0 ? 
                         <DropDown
                           label="Type"
                           name={`orderItems.${index}.type_id`}
@@ -240,7 +239,12 @@ const OrderForm = () => {
                           ]}
                           register={register(`orderItems.${index}.type_id`)}
                           error={errors.orderItems?.[index]?.type_id?.message}
-                        />
+                        /> : (
+                          <div>
+                            <label className="block text-gray-700 text-sm font-bold mb-2">Type</label>
+                            <p className="border py-2 rounded-lg px-2 bg-gray-300">not available</p>
+                          </div>
+                        )
                       }
                     </div>
 
@@ -250,7 +254,7 @@ const OrderForm = () => {
                         name={`orderItems.${index}.quantity`}
                         id={`quantity`}
                         type="text"
-                        maxLenth={1}
+                        maxLength={1}
                         onKeyDown={handleKeyPress}
                         register={register(`orderItems.${index}.quantity`, {
                           onChange: (e) => {
