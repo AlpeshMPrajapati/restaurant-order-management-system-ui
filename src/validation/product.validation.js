@@ -32,8 +32,8 @@ export function createProductSchema(isEditing) {
       ? z
           .instanceof(FileList)
           .refine((file) => {
-            return !file || file[0]?.size <= 1024 * 1024 * 3;
-          }, "File size must be less than 3MB")
+            return !file || file[0]?.size <= 1024 * 1024;
+          }, "File size must be less than 1MB")
           .refine((file) => {
             return ["image/png", "image/jpg", "image/jpeg"].includes(
               file[0]?.type
@@ -43,8 +43,8 @@ export function createProductSchema(isEditing) {
       : z
           .instanceof(FileList)
           .refine((file) => {
-            return file[0]?.size <= 1024 * 1024 * 3;
-          }, "File size must be less than 3MB")
+            return file[0]?.size <= 1024 * 1024;
+          }, "File size must be less than 1MB")
           .refine((file) => {
             return ["image/png", "image/jpg", "image/jpeg"].includes(
               file[0]?.type

@@ -58,7 +58,7 @@ const ProductForm = () => {
           (res) => {
             if (res?.payload && res?.payload?.id) {
               toast.success("Item updated successfully");
-              socket.emit("fetchProduct",id)
+              socket.emit("fetchProduct", id);
               navigate("/products");
             }
           }
@@ -70,7 +70,7 @@ const ProductForm = () => {
         dispatch(updateCategoryItem({ id, data })).then((res) => {
           if (res?.payload && res?.payload?.id) {
             toast.success("Item updated successfully");
-            socket.emit("fetchProduct",id)
+            socket.emit("fetchProduct", id);
             navigate("/products");
           }
         });
@@ -88,7 +88,7 @@ const ProductForm = () => {
       dispatch(createCategoryItem(newFormData)).then((res) => {
         if (res?.payload?.newMenuItem) {
           toast.success("Item added successfully");
-          socket.emit("fetchProducts")
+          socket.emit("fetchProducts");
           navigate("/products");
         }
       });
@@ -220,7 +220,11 @@ const ProductForm = () => {
           {img || formData?.url ? (
             <div>
               <div className="img">
-                <img src={formData?.url || URL.createObjectURL(img)} alt="img" width={100} />
+                <img
+                  src={formData?.url || URL.createObjectURL(img)}
+                  alt="img"
+                  width={100}
+                />
               </div>
               <div className="cancel">
                 <IoIosRemoveCircleOutline onClick={handleRemoveImg} />
@@ -234,7 +238,16 @@ const ProductForm = () => {
               type="file"
               accept="image/*"
               register={register("productImage", {
-                onChange: (e) => setImg(e.target.files[0]),
+                onChange: (e) => {
+                  if (e.target?.files[0]?.size < 1000000) {
+                    setImg(e.target.files[0]);
+                  } else {
+                    toast.error("Image size should be less than 1MB.");
+                    //clear file
+                    e.target.value = "";
+                    setImg(null);
+                  }
+                },
               })}
               error={errors.productImage?.message}
             />
