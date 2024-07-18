@@ -10,7 +10,7 @@ import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import { useDispatch, useSelector } from "react-redux";
-import { setLoggedIn } from "./redux/slices/AuthSlice";
+import { logoutUser, setLoggedIn } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
@@ -46,6 +46,9 @@ function App() {
     if (token && decoded.id) {
       dispatch(setLoggedIn());
     }
+    if (!token && auth.isLoggedIn) {
+      dispatch(logoutUser());
+    }
 
     socket.connect();
     socket.on("message", (msg) => {
@@ -57,11 +60,9 @@ function App() {
       socket.disconnect();
     };
     // eslint-disable-next-line
-  }, [dispatch,token]);
+  }, [dispatch, token]);
 
-  const isAdmin =
-    (auth.isLoggedIn && auth.user.userDetail?.role_id === 2) ||
-    (token && decoded?.roleId === 2);
+  const isAdmin = token && decoded?.roleId === 2;
 
   return (
     <div className="">

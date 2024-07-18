@@ -46,6 +46,7 @@ const Login = () => {
               name="email"
               register={register("email")}
               label="Email"
+              placeholder="Enter Email"
               error={errors?.email?.message}
             />
           </div>
@@ -55,6 +56,7 @@ const Login = () => {
               name="password"
               register={register("password")}
               label="Password"
+              placeholder="Enter Password"
               error={errors?.password?.message}
             />
           </div>

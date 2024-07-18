@@ -52,7 +52,7 @@ const AuthSlice = createSlice({
     setLoggedIn: (state) => {
       state.isLoggedIn = true;
     },
-    removeUser: (state) => {
+    logoutUser: (state) => {
       state.user = {};
       state.isLoggedIn = false;
     },
@@ -129,6 +129,6 @@ const AuthSlice = createSlice({
   },
 });
 
-export const { clearError, setLoggedIn, removeUser } = AuthSlice.actions;
+export const { clearError, setLoggedIn, logoutUser } = AuthSlice.actions;
 
 export default AuthSlice.reducer;
