@@ -73,6 +73,7 @@ const TypeForm = () => {
             name="type"
             id="type"
             type="text"
+            maxLength={20}
             register={register("type")}
             placeholder="Enter Type Name"
             error={errors.type?.message}

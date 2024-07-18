@@ -171,6 +171,7 @@ const ProductForm = () => {
             name="name"
             id="productName"
             type="text"
+            maxLength={50}
             register={register("name")}
             placeholder="Enter Product Name"
             error={errors.name?.message}
@@ -196,6 +197,7 @@ const ProductForm = () => {
             name="price"
             id="price"
             type="text"
+            maxLength={7}
             onKeyDown={handleKeyPress}
             register={register("price")}
             error={errors.price?.message}
@@ -208,6 +210,7 @@ const ProductForm = () => {
             label="Description"
             name="description"
             id="description"
+            maxLength={500}
             register={register("description")}
             error={errors.description?.message}
             placeholder="Enter Description"

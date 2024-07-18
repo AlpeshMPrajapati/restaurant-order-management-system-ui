@@ -71,6 +71,7 @@ const CategoryForm = () => {
             name="name"
             id="name"
             type="text"
+            maxLength={30}
             register={register("name")}
             placeholder="Enter Category Name"
             error={errors.name?.message}
