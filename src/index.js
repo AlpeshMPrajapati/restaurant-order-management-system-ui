@@ -6,13 +6,23 @@ import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
 import { store } from "./redux/store";
 import { Toaster } from "react-hot-toast";
+import { saveState } from "./services/localStorage.services";
+import { setupAxios } from "./services/axios.services";
 
+store.subscribe(() => {
+  saveState({
+    cart: store.getState().cart,
+    auth: store.getState().auth,
+  });
+});
+
+setupAxios(store);
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <Provider store={store}>
       <App />
-      <Toaster/>
+      <Toaster />
     </Provider>
   </React.StrictMode>
 );
