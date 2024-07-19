@@ -8,10 +8,19 @@ function Sidebar({ routes }) {
     <div className="flex flex-col h-screen bg-gray-100 w-64 overflow-y-scroll mt-[75px]">
       <div className="flex items-center justify-between p-4 bg-white shadow-md">
         <div className="flex items-center">
-          <div className="w-8 h-8 rounded-full bg-gray-300 mr-4">
-            <img src={auth.user.profile} alt="" className="w-full p-1"/>
+          <div className="w-8 h-8 rounded-full bg-gray-300 mr-4 overflow-hidden">
+            <img
+              src={
+                auth.user.profile ||
+                `https://api.dicebear.com/5.x/initials/svg?seed=${auth.user.userDetail.first_name} ${auth.user.userDetail.last_name}`
+              }
+              alt=""
+              className="w-full h-full object-cover"
+            />
           </div>
-          <h1 className="text-lg font-bold">{auth.user.userDetail.first_name}</h1>
+          <h1 className="text-lg font-bold">
+            {auth.user.userDetail.first_name}
+          </h1>
         </div>
       </div>
       <div className="flex flex-col py-4">
