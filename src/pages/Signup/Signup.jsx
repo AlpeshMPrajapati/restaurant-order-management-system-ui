@@ -161,7 +161,7 @@ const Signup = () => {
               <Input
                 label="Avatar"
                 type="file"
-                accept="image/*"
+                accept=".jpg,.png,.jpeg"
                 name="avatar"
                 register={register("avatar", {
                   onChange: (e) => {

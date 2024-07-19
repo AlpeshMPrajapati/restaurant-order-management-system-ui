@@ -247,7 +247,7 @@ const ProductForm = () => {
               name="productImage"
               id="image"
               type="file"
-              accept="image/*"
+              accept=".jpg,.png,.jpeg"
               register={register("productImage", {
                 onChange: (e) => {
                   if (e.target?.files[0]?.size < 1000000) {
