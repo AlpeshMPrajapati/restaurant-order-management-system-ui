@@ -20,7 +20,6 @@ const ResetPassword = () => {
   const onSubmit = async (data) => {
     try {
       const response = await resetPassword(id,data);
-      console.log(response)
       if (response.success) {
         toast.success("Password reset successfully");
         navigate("/login")
@@ -33,7 +32,7 @@ const ResetPassword = () => {
       toast.error("Failed to send password reset request, Please try again!");
     }
   };
-console.log(errors)
+
   return (
     <div className="flex items-center justify-center min-h-[90vh] p-4">
       <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-[0px_5px_20px_0px_#718096]">

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { logoutUser } from "../redux/slices/AuthSlice";
 
 const axiosInstance = axios.create({
   baseURL: "http://192.168.22.79:8000",
@@ -19,6 +20,18 @@ export const setupAxios = (store) => {
     },
     (error) => {
       Promise.reject(error);
+    }
+  );
+
+  // response interceptor
+  axiosInstance.interceptors.response.use(
+    (res) => res,
+    (err) => {
+      const statusCode = err.response.status;
+      if (statusCode === 401) {
+        store.dispatch(logoutUser());
+      }
+      throw err;
     }
   );
 };
