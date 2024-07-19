@@ -30,7 +30,7 @@ export const getCategoryItems = async () => {
 export const getProducts = async (searchTerm) => {
   try {
     const res = await axiosGET(`/category-items/product?search=${searchTerm}`);
-    return res.data;
+    return res;
   } catch (error) {
     return error;
   }

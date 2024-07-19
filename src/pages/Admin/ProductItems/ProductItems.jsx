@@ -51,7 +51,7 @@ const ProductItems = () => {
     setLoading(true);
     const res = await getProducts(searchTerm);
     if (res.success) {
-      setFilteredData(res);
+      setFilteredData(res.data);
     }
     setLoading(false);
   };
@@ -71,7 +71,6 @@ const ProductItems = () => {
       <h2 className="text-2xl font-bold text-center p-3">Items</h2>
       {filteredData.length > 0 ? (
         <>
-          {console.log(filteredData)}
           <div className="search">
             <div className="w-full search flex items-center gap-2 py-2 ml-1">
               <input
