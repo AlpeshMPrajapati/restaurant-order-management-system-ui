@@ -118,13 +118,13 @@ const Cart = () => {
                       : item.description}
                   </p>
                   <p className="text-gray-900 font-bold">₹{item.price}</p>
-                  <div className="text-gray-600 mb-2">
-                    type:
+                  <div className="text-gray-600 mb-2 flex items-center gap-2">
+                    <span>Type:</span>
                     {item.types?.length > 0 ? (
                       <select
                         name="type"
                         id="type"
-                        className="px-2 py-1"
+                        className="px-2 py-1 rounded-sm bg-gray-300"
                         ref={typeRef}
                         value={item?.type_id || ""}
                         onChange={(e) =>

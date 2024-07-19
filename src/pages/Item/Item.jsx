@@ -82,10 +82,15 @@ const Item = () => {
         <p className="text-gray-600 mb-2">
           Category: <span className="font-semibold">{item?.category_name}</span>
         </p>
-        <div className="text-gray-600 mb-2">
-          type:
+        <div className="text-gray-600 mb-2 flex items-center gap-2">
+          <span>Type:</span>
           {item.types?.length > 0 ? (
-            <select name="type" id="type" className="px-2 py-1" ref={typeRef}>
+            <select
+              name="type"
+              id="type"
+              className="px-2 py-1 rounded-sm bg-gray-300"
+              ref={typeRef}
+            >
               {item?.types?.map((type) => (
                 <option key={type?.id} value={type?.id}>
                   {type?.type}
