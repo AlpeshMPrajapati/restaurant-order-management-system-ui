@@ -54,9 +54,13 @@ const ProductForm = () => {
             newFormData.append(key, data[key]);
           }
         }
+        toast.loading("Loading...", {
+          position: "top-center",
+        });
         dispatch(updateCategoryItem({ id: id, data: newFormData })).then(
           (res) => {
             if (res?.payload && res?.payload?.id) {
+              toast.dismiss();
               toast.success("Item updated successfully");
               socket.emit("fetchProduct", id);
               navigate("/products");
@@ -67,8 +71,12 @@ const ProductForm = () => {
         data.id = id;
         data.url = formData.url;
         data.types = JSON.stringify(data.types);
+        toast.loading("Loading...", {
+          position: "top-center",
+        });
         dispatch(updateCategoryItem({ id, data })).then((res) => {
           if (res?.payload && res?.payload?.id) {
+            toast.dismiss();
             toast.success("Item updated successfully");
             socket.emit("fetchProduct", id);
             navigate("/products");
@@ -84,10 +92,13 @@ const ProductForm = () => {
           newFormData.append(key, data[key]);
         }
       }
-
+      toast.loading("Loading...", {
+        position: "top-center",
+      });
       dispatch(createCategoryItem(newFormData)).then((res) => {
         if (res?.payload?.newMenuItem) {
           toast.success("Item added successfully");
+          toast.dismiss();
           socket.emit("fetchProducts");
           navigate("/products");
         }
