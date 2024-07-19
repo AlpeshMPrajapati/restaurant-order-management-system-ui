@@ -22,7 +22,6 @@ const Login = () => {
   const onSubmit = (data) => {
     dispatch(login(data)).then((res) => {
       if (res.payload?.success) {
-        console.log(res)
         localStorage.setItem("token",res.payload.data.token)
         toast.success("login successfully");
         navigate("/");
