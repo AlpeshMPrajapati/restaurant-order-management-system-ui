@@ -14,6 +14,7 @@ export const getOrders = async (search) => {
     const res = await axiosGET(`/orders/order?search=${search}`);
     return res.data;
   } catch (error) {
+    console.log(error)
     return error;
   }
 };

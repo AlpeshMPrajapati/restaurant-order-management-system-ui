@@ -30,18 +30,41 @@ const TableList = () => {
       type: "delete",
       label: "Delete",
       handler: (id) => {
-        const res = window.confirm("Are you sure, Delete this Item? ");
-        if (res) {
-          dispatch(deleteTable(id)).then((res) => {
-            if (res?.payload?.success) {
-              toast.success("Item deleted successfully");
-              dispatch(fetchTables());
-              navigate("/tables");
-            } else {
-              toast.error("Something went wrong");
-            }
-          });
-        }
+        toast(
+          (t) => (
+            <div className="flex flex-col gap-3">
+              <span>Are you sure, want to delete item?</span>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={async () => {
+                    dispatch(deleteTable(id)).then((res) => {
+                      if (res?.payload?.success) {
+                        toast.success("Item deleted successfully");
+                        dispatch(fetchTables());
+                        navigate("/tables");
+                      } else {
+                        toast.error("Something went wrong");
+                      }
+                    });
+                    toast.dismiss();
+                  }}
+                  className="text-white bg-green-600 px-3 py-1 rounded-sm"
+                >
+                  Yes
+                </button>
+                <button
+                  onClick={() => {
+                    toast.dismiss();
+                  }}
+                  className="text-white bg-red-600 px-3 py-1 rounded-sm"
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          ),
+          { position: "top-center" }
+        );
       },
     },
   ];

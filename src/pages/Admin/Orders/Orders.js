@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Table from "../../../components/common/Table/Table";
 import { useNavigate } from "react-router-dom";
 import { getOrders } from "../../../services/order.services";
+import socket from "../../../services/socket.services";
 
 const Orders = () => {
   const navigate = useNavigate();
@@ -42,6 +43,12 @@ const Orders = () => {
       clearTimeout(searchHandler);
     };
   }, [searchTerm]);
+
+  useEffect(() => {
+    socket.on("fetchOrders", async () => {
+      await fetchData();
+    });
+  }, []);
 
   return (
     <div className="max-w-[990px] mx-auto my-5">

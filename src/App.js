@@ -51,7 +51,7 @@ function App() {
 
     return () => {
       socket.off("message");
-      socket.disconnect();
+      // socket.disconnect();
     };
     // eslint-disable-next-line
   }, [dispatch, token]);

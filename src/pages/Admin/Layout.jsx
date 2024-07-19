@@ -5,7 +5,6 @@ import SideBar from "../../components/common/SideBar/SideBar";
 import Header from "../../components/common/Header/Header";
 const AdminLayout = () => {
   const routes = [
-    { path: "/", name: "Home" },
     { path: "/admin/dashboard", name: "Dashboard" },
     { path: "/product/add", name: "Add Product" },
     { path: "/products", name: "Product Listing" },

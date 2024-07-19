@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { logout, logoutUser } from "../../../redux/slices/AuthSlice";
 import { jwtDecode } from "jwt-decode";
 import { IoMdNotifications } from "react-icons/io";
+import { TiShoppingCart } from "react-icons/ti";
 import socket from "../../../services/socket.services";
 import {
   clearNotificationOfUser,
@@ -16,6 +17,7 @@ import { dateTimeFormat } from "../../../services/notification.services";
 const Header = () => {
   const notificationRef = useRef(null);
   const notification = useSelector((state) => state.notification);
+  const cart = useSelector((state) => state.cart);
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
   const [toggle, setToggle] = useState(false);
@@ -49,8 +51,8 @@ const Header = () => {
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
-    if(!token && auth.isLoggedIn){
-      dispatch(logout())
+    if (!token && auth.isLoggedIn) {
+      dispatch(logout());
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -112,7 +114,20 @@ const Header = () => {
             <Link to="/menu">Menu</Link>
           </li>
           <li>
-            <Link to="/cart">cart</Link>
+            <Link to="/cart">
+              <div className="relative">
+                {cart?.length > 0 && (
+                  <p className="absolute -top-3 -right-2 w-5 h-5 rounded-full flex items-center justify-center bg-red-500 text-white">
+                    <span className="text-xs">
+                      {cart?.length > 9 ? `9+` : cart.length}
+                    </span>
+                  </p>
+                )}
+                <p>
+                  <TiShoppingCart size={25} />
+                </p>
+              </div>
+            </Link>
           </li>
           {auth.isLoggedIn && !isAdmin && (
             <li>

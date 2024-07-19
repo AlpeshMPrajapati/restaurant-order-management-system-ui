@@ -31,7 +31,7 @@ const TypeForm = () => {
 
   const onSubmit = (data) => {
     if (id) {
-      dispatch(updateType({ id, data:data.type })).then((res) => {
+      dispatch(updateType({ id, data: data.type })).then((res) => {
         if (res?.payload?.id) {
           toast.success("Type updated successfully");
           navigate("/types");
@@ -39,10 +39,9 @@ const TypeForm = () => {
       });
     } else {
       dispatch(createType(data)).then((res) => {
-
-        if (res?.payload?.id) {
-          toast.success("Table created successfully");
-          navigate("/tables");
+        if (res?.payload?.success) {
+          toast.success("Type created successfully");
+          navigate("/types");
         }
       });
     }

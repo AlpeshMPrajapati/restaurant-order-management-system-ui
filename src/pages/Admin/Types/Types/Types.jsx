@@ -29,18 +29,38 @@ const Types = () => {
       type: "delete",
       label: "Delete",
       handler: (id) => {
-        const res = window.confirm("Are you sure, Delete this Item? ");
-        if (res) {
-          dispatch(deleteType(id)).then((res) => {
-            if (res?.payload?.success) {
-              toast.success("Item deleted successfully");
-              dispatch(getAllTypes());
-              navigate("/types");
-            } else {
-              toast.error("Something went wrong");
-            }
-          });
-        }
+        toast((t) => (
+          <div className="flex flex-col gap-3">
+            <span>Are you sure, want to delete item?</span>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={async () => {
+                  dispatch(deleteType(id)).then((res) => {
+                    if (res?.payload?.success) {
+                      toast.success("Item deleted successfully");
+                      dispatch(getAllTypes());
+                      navigate("/types");
+                    } else {
+                      toast.error("Something went wrong");
+                    }
+                  });
+                  toast.dismiss();
+                }}
+                className="text-white bg-green-600 px-3 py-1 rounded-sm"
+              >
+                Yes
+              </button>
+              <button
+                onClick={() => {
+                  toast.dismiss();
+                }}
+                className="text-white bg-red-600 px-3 py-1 rounded-sm"
+              >
+                No
+              </button>
+            </div>
+          </div>
+        ),{position:"top-center"});
       },
     },
   ];
@@ -48,7 +68,9 @@ const Types = () => {
   const handleSearch = () => {
     if (searchTerm.trim()) {
       const filtered = data.filter(
-        (item) => item.id == searchTerm || item.type.toLowerCase().includes(searchTerm.toLowerCase())
+        (item) =>
+          item.id == searchTerm ||
+          item.type.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredData(filtered);
     } else {

@@ -15,6 +15,7 @@ const Categories = () => {
   const [data, setData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDelete, setIsDelete] = useState(false);
 
   const columns = [
     { field: "id", label: "ID", link: false },
@@ -31,8 +32,33 @@ const Categories = () => {
       type: "delete",
       label: "Delete",
       handler: (id) => {
-        const res = window.confirm("Are you sure, Delete this Item? ");
-        if (res) {
+        toast(
+          (t) => (
+            <div className="flex flex-col gap-3">
+              <span>Are you sure, want to delete item?</span>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setIsDelete(true)}
+                  className="text-white bg-green-600 px-3 py-1 rounded-sm"
+                >
+                  Yes
+                </button>
+                <button
+                  onClick={() => {
+                    setIsDelete(false);
+                    toast.dismiss();
+                  }}
+                  className="text-white bg-red-600 px-3 py-1 rounded-sm"
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          ),
+          { duration: 10000 }
+        );
+
+        if (isDelete) {
           dispatch(deleteCategory(id)).then((res) => {
             if (res?.payload?.success) {
               toast.success("Category deleted successfully");

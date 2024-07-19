@@ -22,7 +22,7 @@ root.render(
   <React.StrictMode>
     <Provider store={store}>
       <App />
-      <Toaster />
+      <Toaster position="top-right"/>
     </Provider>
   </React.StrictMode>
 );
