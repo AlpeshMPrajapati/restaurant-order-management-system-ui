@@ -10,7 +10,6 @@ import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import { useDispatch, useSelector } from "react-redux";
-import { logoutUser, setLoggedIn } from "./redux/slices/AuthSlice";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Menu from "./pages/Menu/Menu";
 import Item from "./pages/Item/Item";
@@ -32,6 +31,8 @@ import Types from "./pages/Admin/Types/Types/Types";
 import TypeForm from "./pages/Admin/Types/TypeForm/TypeForm";
 import Categories from "./pages/Admin/Categories/Categories/Categories";
 import CategoryForm from "./pages/Admin/Categories/CategoryForm/CategoryForm";
+import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword/ResetPassword";
 
 function App() {
   const dispatch = useDispatch();
@@ -58,7 +59,7 @@ function App() {
 
   useEffect(() => {
     if (token && decoded.id) {
-      setIsAdmin(decoded.roleId == 2);
+      setIsAdmin(decoded.roleId === 2);
     }
   }, [token, decoded?.id]);
 
@@ -94,6 +95,8 @@ function App() {
               <>
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password/:id" element={<ResetPassword />} />
               </>
             )}
             <Route element={<PrivateRoute />}>

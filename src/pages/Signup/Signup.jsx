@@ -48,11 +48,14 @@ const Signup = () => {
 
   useEffect(() => {
     dispatch(clearError());
-  }, []);
+  }, [dispatch]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="bg-white my-6 p-8 rounded-lg shadow-[0px_5px_20px_0px_#718096] w-full max-w-3xl">
+      <div className="logo w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+          <img src={require("../../assets/logo.png")} alt="" className="w-full h-full"/>
+        </div>
         <h2 className="text-2xl font-bold mb-6 text-center">Signup</h2>
         <form
           onSubmit={handleSubmit(onSubmit)}
