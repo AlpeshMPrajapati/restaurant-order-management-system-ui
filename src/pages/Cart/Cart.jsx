@@ -114,7 +114,7 @@ const Cart = () => {
                 </div>
                 <div className="w-1/2 pl-4">
                   <h3 className="text-xl font-semibold">{item.name}</h3>
-                  <p className="text-gray-600">{item.description}</p>
+                  <p className="text-gray-600">{item.description?.length>150? item.description.slice(0,150)+"...": item.description}</p>
                   <p className="text-gray-900 font-bold">₹{item.price}</p>
                   <div className="text-gray-600 mb-2">
                     type:
