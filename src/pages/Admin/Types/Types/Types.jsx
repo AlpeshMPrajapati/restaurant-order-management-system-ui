@@ -48,7 +48,7 @@ const Types = () => {
   const handleSearch = () => {
     if (searchTerm.trim()) {
       const filtered = data.filter(
-        (item) => item.id == searchTerm || item.type.includes(searchTerm)
+        (item) => item.id == searchTerm || item.type.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredData(filtered);
     } else {
@@ -73,31 +73,33 @@ const Types = () => {
   return (
     <div className="max-w-[900px] mx-auto my-5">
       <h2 className="text-2xl font-bold text-center p-3">Types </h2>
-      {filteredData.length > 0 ? (
-        <>
-          <div className="search">
-            <div className="w-full search flex items-center gap-2 py-2 ml-1">
-              <input
-                type="text"
-                name="search"
-                id="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="border py-1 px-2 rounded-sm"
-                placeholder="search"
-              />
-            </div>
+      <>
+        <div className="search">
+          <div className="w-full search flex items-center gap-2 py-2 ml-1">
+            <input
+              type="text"
+              name="search"
+              id="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="border py-1 px-2 rounded-sm"
+              placeholder="search"
+            />
           </div>
+        </div>
+        {filteredData.length > 0 ? (
           <Table
             columns={columns}
             data={filteredData}
             linkPrefix="/types/edit"
             actions={actions}
           />
-        </>
-      ) : (
-        <p className="text-center py-4 text-red-600  text-xl">No Data Found!</p>
-      )}
+        ) : (
+          <p className="text-center py-4 text-red-600  text-xl">
+            No Data Found!
+          </p>
+        )}
+      </>
     </div>
   );
 };
