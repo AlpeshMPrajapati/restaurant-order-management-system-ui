@@ -87,7 +87,7 @@ const OrderDetails = () => {
           order_items: res.data.order_items.map((item) => ({
             id: item.id,
             quantity: item.quantity,
-            price: item.quantity * item.price,
+            price: item.price,
             category_name: item.category_item.name,
             type: item.type?.type || "-",
           })),
