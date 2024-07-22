@@ -40,4 +40,7 @@ export const createOrderSchema = (permission, roleId) => {
         .nonempty("At least one order item is required"),
     });
   }
+  else {
+    return z.string().optional()
+  }
 };
