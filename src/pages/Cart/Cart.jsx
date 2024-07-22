@@ -21,13 +21,15 @@ const Cart = () => {
   };
 
   const handleIncrement = (itemId, currentQuantity) => {
-    dispatch(
-      updateCart({
-        itemId,
-        quantity: currentQuantity + 1,
-        type_id: typeRef?.current?.value || null,
-      })
-    );
+    if (currentQuantity < 99) {
+      dispatch(
+        updateCart({
+          itemId,
+          quantity: currentQuantity + 1,
+          type_id: typeRef?.current?.value || null,
+        })
+      );
+    }
   };
 
   const handleDecrement = (itemId, currentQuantity) => {
