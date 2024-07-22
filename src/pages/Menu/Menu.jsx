@@ -15,7 +15,10 @@ const Menu = () => {
 
   const dispatch = useDispatch();
   const addToCart = (item) => {
-    const newItem = { ...item };
+    const newItem = {
+      ...item,
+      type_id: item?.type_id || item?.types?.[0]?.id || null,
+    };
     newItem.url = item.assets[0].url;
     delete newItem.assets;
 
