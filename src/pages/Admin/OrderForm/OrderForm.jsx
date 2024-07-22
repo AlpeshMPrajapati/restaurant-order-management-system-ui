@@ -145,7 +145,7 @@ const OrderForm = () => {
           const items = orderRes.data.order_items.map((item) => ({
             id: item.id,
             quantity: item.quantity.toString(),
-            price: item.price,
+            price: item.price * item.quantity,
             item_id: item.item_id.toString(),
             type_id: item?.type_id?.toString() || "-",
             initial_price:
