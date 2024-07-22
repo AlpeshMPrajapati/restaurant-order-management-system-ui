@@ -72,10 +72,12 @@ const ProductItems = () => {
 
   const fetchData = async () => {
     setLoading(true);
+    toast.loading("Loading...",{position:"top-center"})
     const res = await getProducts(searchTerm);
     if (res.success) {
       setFilteredData(res.data);
     }
+    toast.dismiss();
     setLoading(false);
   };
 

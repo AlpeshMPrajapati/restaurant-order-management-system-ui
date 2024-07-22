@@ -3,6 +3,7 @@ import Table from "../../../components/common/Table/Table";
 import { useNavigate } from "react-router-dom";
 import { getOrders } from "../../../services/order.services";
 import socket from "../../../services/socket.services";
+import toast from "react-hot-toast";
 
 const Orders = () => {
   const navigate = useNavigate();
@@ -29,8 +30,9 @@ const Orders = () => {
   ];
 
   const fetchData = async () => {
+    toast.loading("Loading...",{position:"top-center"})
     const res = await getOrders(searchTerm);
-
+    toast.dismiss()
     setFilteredData(res);
   };
 
