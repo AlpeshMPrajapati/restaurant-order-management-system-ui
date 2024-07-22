@@ -16,7 +16,9 @@ const Item = () => {
   const [quantity, setQuantity] = useState(1);
 
   const increment = () => {
-    setQuantity(quantity + 1);
+    if (quantity < 99) {
+      setQuantity(quantity + 1);
+    }
   };
 
   const decrement = () => {
